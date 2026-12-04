@@ -1,8 +1,25 @@
-export const vatsimAuthRedirectUrl = `${getAuthEndpoint()}/oauth/authorize?client_id=${getClientId()}&redirect_uri=${
-  window.location.origin + '/login/verify'
-}&response_type=code&scope=vatsim_details+full_name+email`;
+interface OAuthAuthorizeParams {
+  state: string;
+  codeChallenge: string;
+}
 
-export const discordRedirectUrl = `https://discord.com/api/oauth2/authorize?client_id=1564801664333127781&redirect_uri=${window.location.origin}%2Fconnect%2Fdiscord&response_type=code&scope=identify%20guilds%20guilds.join`;
+function stateParams({ state, codeChallenge }: OAuthAuthorizeParams): string {
+  return `&state=${encodeURIComponent(state)}&code_challenge=${encodeURIComponent(
+    codeChallenge,
+  )}&code_challenge_method=S256`;
+}
+
+export function vatsimAuthRedirectUrl(params: OAuthAuthorizeParams): string {
+  return `${getAuthEndpoint()}/oauth/authorize?client_id=${getClientId()}&redirect_uri=${
+    window.location.origin + '/login/verify'
+  }&response_type=code&scope=vatsim_details+full_name+email${stateParams(params)}`;
+}
+
+export function discordRedirectUrl(params: OAuthAuthorizeParams): string {
+  return `https://discord.com/api/oauth2/authorize?client_id=1564801664333127781&redirect_uri=${window.location.origin}%2Fconnect%2Fdiscord&response_type=code&scope=identify%20guilds%20guilds.join${stateParams(
+    params,
+  )}`;
+}
 
 function getClientId(): number {
   const env = getEnvironment();

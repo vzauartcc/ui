@@ -48,6 +48,11 @@ onMounted(async () => {
       ? route.query.code[0]
       : route.query.code) || '';
 
+  const discordState =
+    (Array.isArray(route.query.state)
+      ? route.query.state[0]
+      : route.query.state) || '';
+
   if (!discordCode) {
     toastError(
       'Error Linking Discord!',
@@ -56,8 +61,16 @@ onMounted(async () => {
     return redirect();
   }
 
+  if (!discordState) {
+    toastError(
+      'Error Linking Discord!',
+      'Your Discord link session expired. Please try again.',
+    );
+    return redirect();
+  }
+
   await execute(async () => {
-    await discordService.linkDiscord(discordCode);
+    await discordService.linkDiscord(discordCode, discordState);
 
     toastSuccess(
       'Discord Account Linked!',
