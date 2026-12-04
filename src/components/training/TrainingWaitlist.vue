@@ -342,9 +342,8 @@ const averageInstructorLoad = () => {
     header="Delete Waitlist Entry">
     <p>
       Confirm the deletion of
-      <b>{{ compileUsersName(deleteEntry?.student) }}</b
-      >'s waitlist entry for <b>{{ deleteEntry?.certification.name }}</b
-      >.
+      <b>{{ compileUsersName(deleteEntry?.student) }}</b>'s waitlist entry for
+      <b>{{ deleteEntry?.certification.name }}</b>.
     </p>
     <template #footer>
       <div class="flex justify-end gap-2">

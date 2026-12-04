@@ -265,9 +265,8 @@ const getMaxExpiration = (issuedAt: string): Date => {
     @hide="clearDelete">
     <p>
       Are you sure you want to revoke
-      <b>{{ compileUsersName(deleteVal?.student) }}</b
-      >'s solo endorsement to control <b>{{ deleteVal!.position }}</b
-      >?
+      <b>{{ compileUsersName(deleteVal?.student) }}</b>'s solo endorsement to
+      control <b>{{ deleteVal!.position }}</b>?
     </p>
     <template #footer>
       <Button

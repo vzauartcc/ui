@@ -474,9 +474,8 @@ const deleteExamAttempt = async () => {
     @hide="closeDelete"
     class="w-1/2">
     <p>
-      Confirm the deletion of <b>{{ deleteAttempt!.user.name }}</b
-      >'s exam attempt for <b>{{ deleteAttempt!.exam.title }}</b
-      >.
+      Confirm the deletion of <b>{{ deleteAttempt!.user.name }}</b>'s exam
+      attempt for <b>{{ deleteAttempt!.exam.title }}</b>.
     </p>
     <template #footer>
       <Button

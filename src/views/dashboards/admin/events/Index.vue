@@ -343,8 +343,8 @@ const isInPast = (date?: Date | string) => {
     header="Confirm Deletion"
     @hide="closeStaffingDelete">
     <p>
-      Confirm the deletion of <b>{{ staffingDeleteData?.vaName }}</b
-      >'s staffing request.
+      Confirm the deletion of <b>{{ staffingDeleteData?.vaName }}</b>'s staffing
+      request.
     </p>
     <template #footer>
       <Button
