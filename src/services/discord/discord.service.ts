@@ -1,4 +1,5 @@
 import { zauApi } from '@/utils/api';
+import type { OAuthState } from '../oauth/oauth.types';
 import type {
   IBotConfig,
   IDiscordChannel,
@@ -8,8 +9,11 @@ import type {
 } from './discord.types';
 
 export const discordService = {
-  linkDiscord(code: string) {
-    return zauApi.post('discord/info', { json: { code: code } }).json();
+  getState(): Promise<OAuthState> {
+    return zauApi.get('discord/state').json();
+  },
+  linkDiscord(code: string, state: string) {
+    return zauApi.post('discord/info', { json: { code, state } }).json();
   },
   getServers(): Promise<IServerList[]> {
     return zauApi.get('discord/bot/all-guilds').json();

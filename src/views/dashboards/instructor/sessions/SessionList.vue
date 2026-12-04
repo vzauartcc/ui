@@ -260,8 +260,7 @@ const canDelete = (session: ITrainingSession) => {
     @hide="closeDelete">
     <p>
       This will permanently delete the training session for
-      <b>{{ compileUsersName(deleteSession?.student) }}</b
-      >.
+      <b>{{ compileUsersName(deleteSession?.student) }}</b>.
     </p>
     <template #footer>
       <Button

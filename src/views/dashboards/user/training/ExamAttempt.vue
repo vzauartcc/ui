@@ -280,8 +280,7 @@ const questionIsAnswered = (id: number) => {
             <Card>
               <template #title
                 ><span class="whitespace-pre-line break-words"
-                  ><b>{{ idx + 1 }}</b
-                  >. {{ question.text }}</span
+                  ><b>{{ idx + 1 }}</b>. {{ question.text }}</span
                 ></template
               >
               <template #content>

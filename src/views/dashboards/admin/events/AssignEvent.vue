@@ -397,8 +397,8 @@ const showEndorsements = (controller: IController): ICertification[] => {
     header="Delete Sign Up"
     @hide="closeDeleteSignup">
     <p>
-      Confirm the deletion of <b>{{ deleteSignupData?.user.name }}</b
-      >'s sign up for this event.
+      Confirm the deletion of <b>{{ deleteSignupData?.user.name }}</b>'s sign up
+      for this event.
     </p>
     <template #footer>
       <Button

@@ -409,9 +409,9 @@ const rejectApplication = async () => {
     header="Reject Visitor Application"
     @hide="closeReject">
     <p>
-      This will reject <b>{{ compileUsersName(rejectData!.application) }}</b
-      >'s visit application. You must provide a reason, which will be visible to
-      the applicant.
+      This will reject <b>{{ compileUsersName(rejectData!.application) }}</b>'s
+      visit application. You must provide a reason, which will be visible to the
+      applicant.
     </p>
     <FloatLabel variant="on">
       <Textarea

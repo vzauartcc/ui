@@ -2,9 +2,8 @@ import AdminDashboard from '@/layouts/AdminDashboard.vue';
 import ControllerDashboard from '@/layouts/ControllerDashboard.vue';
 import InstructorDashboard from '@/layouts/InstructorDashboard.vue';
 import Main from '@/layouts/Main.vue';
+import { startDiscordLogin, startVatsimLogin } from '@/composables/useAuth';
 import { useUserStore } from '@/stores/user';
-import * as uriHelper from '@/utils/uriHelper';
-import { vatsimAuthRedirectUrl } from '@/utils/uriHelper';
 import {
   createRouter,
   createWebHistory,
@@ -49,9 +48,8 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/login',
         component: { render: () => null },
-        beforeEnter() {
-          location.href = uriHelper.vatsimAuthRedirectUrl;
-          return false;
+        async beforeEnter() {
+          return (await startVatsimLogin()) ? false : '/';
         },
       },
       {
@@ -62,9 +60,8 @@ const routes: RouteRecordRaw[] = [
       {
         path: '/login/discord',
         component: { render: () => null },
-        beforeEnter() {
-          location.href = uriHelper.discordRedirectUrl;
-          return false;
+        async beforeEnter() {
+          return (await startDiscordLogin()) ? false : '/';
         },
       },
       {
@@ -617,9 +614,9 @@ router.beforeEach(async (to) => {
     to.meta.isStaffOrTrainingStaff
   ) {
     if (userStore.isLoggedIn !== true || !userStore.user) {
-      localStorage.setItem('redirect', to.fullPath);
-      window.location.href = vatsimAuthRedirectUrl;
-      return false;
+      const redirect = to.fullPath;
+
+      return (await startVatsimLogin(redirect)) ? false : '/';
     }
 
     if (
