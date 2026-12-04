@@ -3,14 +3,20 @@ interface OAuthAuthorizeParams {
   codeChallenge: string;
 }
 
+interface VatsimAuthorizeParams extends OAuthAuthorizeParams {
+  clientId: string;
+}
+
 function stateParams({ state, codeChallenge }: OAuthAuthorizeParams): string {
   return `&state=${encodeURIComponent(state)}&code_challenge=${encodeURIComponent(
     codeChallenge,
   )}&code_challenge_method=S256`;
 }
 
-export function vatsimAuthRedirectUrl(params: OAuthAuthorizeParams): string {
-  return `${getAuthEndpoint()}/oauth/authorize?client_id=${getClientId()}&redirect_uri=${
+export function vatsimAuthRedirectUrl(params: VatsimAuthorizeParams): string {
+  return `${getAuthEndpoint()}/oauth/authorize?client_id=${encodeURIComponent(
+    params.clientId,
+  )}&redirect_uri=${
     window.location.origin + '/login/verify'
   }&response_type=code&scope=vatsim_details+full_name+email${stateParams(params)}`;
 }
@@ -19,18 +25,6 @@ export function discordRedirectUrl(params: OAuthAuthorizeParams): string {
   return `https://discord.com/api/oauth2/authorize?client_id=1564801664333127781&redirect_uri=${window.location.origin}%2Fconnect%2Fdiscord&response_type=code&scope=identify%20guilds%20guilds.join${stateParams(
     params,
   )}`;
-}
-
-function getClientId(): number {
-  const env = getEnvironment();
-
-  if (env === 'staging') {
-    return 1182;
-  } else if (env === 'production') {
-    return 1144;
-  } else {
-    return 466;
-  }
 }
 
 function getAuthEndpoint(): string {

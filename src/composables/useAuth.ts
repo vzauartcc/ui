@@ -20,9 +20,10 @@ export async function startVatsimLogin(currentPath?: string): Promise<boolean> {
   }
 
   return redirectTo(async () => {
-    const { state, codeChallenge } = await userService.getLoginState();
+    const { state, codeChallenge, clientId } =
+      await userService.getLoginState();
 
-    return vatsimAuthRedirectUrl({ state, codeChallenge });
+    return vatsimAuthRedirectUrl({ state, codeChallenge, clientId });
   });
 }
 
