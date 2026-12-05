@@ -19,7 +19,14 @@ export interface IStaffingRequest {
   email: string;
 }
 
+export type IUpcomingStaffingRequest = Omit<IStaffingRequest, 'name' | 'email'>;
+
 export interface IStaffingRequestsResponse {
   amount: number;
   requests: IStaffingRequest[];
+}
+
+export interface IUpcomingStaffingRequestsResponse {
+  amount: number;
+  requests: IUpcomingStaffingRequest[];
 }
