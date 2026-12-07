@@ -64,6 +64,7 @@ const quickSplits = ref([
           64: '60', // LNR
           74: '60', // FARMM
           77: '35', // MALTA
+          8: '35', // LOW EON
           44: '35', // EON
           55: '35', // BRL
           26: '60', // KUBBS
@@ -91,6 +92,7 @@ const quickSplits = ref([
           64: '75', // LNR
           74: '75', // FARMM
           77: '75', // MALTA
+          8: '35', // LOW EON
           44: '35', // EON
           55: '75', // BRL
           26: '35', // KUBBS
@@ -118,6 +120,7 @@ const quickSplits = ref([
           64: '35', // LNR
           74: '35', // FARMM
           77: '35', // MALTA
+          8: '35', // LOW EON
           44: '35', // EON
           55: '35', // BRL
           26: '35', // KUBBS
@@ -145,6 +148,7 @@ const quickSplits = ref([
           64: '35', // LNR
           74: '75', // FARMM
           77: '75', // MALTA
+          8: '75', // LOW EON
           44: '75', // EON
           55: '75', // BRL
           26: '35', // KUBBS
@@ -177,6 +181,7 @@ const quickSplits = ref([
           64: '60', // LNR
           74: '75', // FARMM
           77: '75', // MALTA
+          8: '35', // LOW EON
           44: '35', // EON
           55: '75', // BRL
           26: '60', // KUBBS
@@ -204,6 +209,7 @@ const quickSplits = ref([
           64: '60', // LNR
           74: '75', // FARMM
           77: '75', // MALTA
+          8: '75', // LOW EON
           44: '75', // EON
           55: '75', // BRL
           26: '60', // KUBBS
@@ -236,6 +242,7 @@ const quickSplits = ref([
           64: '60', // LNR
           74: '75', // FARMM
           77: '75', // MALTA
+          8: '46', // LOW EON
           44: '46', // EON
           55: '46', // BRL
           26: '60', // KUBBS
@@ -263,6 +270,7 @@ const quickSplits = ref([
           64: '60', // LNR
           74: '60', // FARMM
           77: '60', // MALTA
+          8: '46', // LOW EON
           44: '46', // EON
           55: '46', // BRL
           26: '89', // KUBBS
@@ -290,6 +298,7 @@ const quickSplits = ref([
           64: '60', // LNR
           74: '75', // FARMM
           77: '94', // MALTA
+          8: '94', // LOW EON
           44: '94', // EON
           55: '94', // BRL
           26: '60', // KUBBS
