@@ -110,7 +110,7 @@ export interface IDossier {
 export interface IVisitApplication {
   application: IVisitorApplication;
 
-  statusChecks: {
+  statusChecks?: {
     visiting: boolean;
     recentlyRostered: boolean;
     hasRating: boolean;

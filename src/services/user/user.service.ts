@@ -1,4 +1,5 @@
 import { zauApi } from '@/utils/api';
+import type { VatsimOAuthState } from '../oauth/oauth.types';
 import type {
   AllUsersResponse,
   IUser,
@@ -6,10 +7,13 @@ import type {
 } from './user.types';
 
 export const userService = {
-  processLogin(code: string) {
+  getLoginState(): Promise<VatsimOAuthState> {
+    return zauApi.get('user/login/state').json();
+  },
+  processLogin(code: string, state: string) {
     return zauApi
       .post('user/login', {
-        json: { code },
+        json: { code, state },
       })
       .json();
   },

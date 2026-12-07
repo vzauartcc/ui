@@ -370,8 +370,7 @@ const getConditions = (data: IMetar): ICondition => {
     </template>
     <Column field="icao" header="Airport">
       <template #body="{ data }: { data: IAirportData }">
-        {{ data.RunwayData?.fullName }} (<b>{{ data.RunwayData?.icao }}</b
-        >)
+        {{ data.RunwayData?.fullName }} (<b>{{ data.RunwayData?.icao }}</b>)
       </template>
     </Column>
     <Column field="conditions" header="Conditions">

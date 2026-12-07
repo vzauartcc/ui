@@ -59,16 +59,17 @@ const getDate = computed(() => {
   return new Date(editData.value.application.createdAt);
 });
 
+const hasStatusChecks = computed(() => !!editData.value?.statusChecks);
 const ratingConsolidation = computed(
-  () => !!editData.value?.statusChecks.ratingConsolidation,
+  () => !!editData.value?.statusChecks?.ratingConsolidation,
 );
-const promo = computed(() => !!editData.value?.statusChecks.promo);
-const hasRating = computed(() => !!editData.value?.statusChecks.hasRating);
+const promo = computed(() => !!editData.value?.statusChecks?.promo);
+const hasRating = computed(() => !!editData.value?.statusChecks?.hasRating);
 const recentlyRostered = computed(
-  () => !!editData.value?.statusChecks.recentlyRostered,
+  () => !!editData.value?.statusChecks?.recentlyRostered,
 );
-const hasHome = computed(() => !!editData.value?.statusChecks.hasHome);
-const needsBasic = computed(() => !!editData.value?.statusChecks.needsBasic);
+const hasHome = computed(() => !!editData.value?.statusChecks?.hasHome);
+const needsBasic = computed(() => !!editData.value?.statusChecks?.needsBasic);
 
 interface IHistory {
   date: Date;
@@ -307,7 +308,7 @@ const rejectApplication = async () => {
         </AccordionContent>
       </AccordionPanel>
 
-      <AccordionPanel value="1">
+      <AccordionPanel value="1" v-if="hasStatusChecks">
         <AccordionHeader>VATUSA Status Checks</AccordionHeader>
         <AccordionContent>
           <div class="flex flex-col gap-5">
@@ -381,15 +382,17 @@ const rejectApplication = async () => {
       </AccordionPanel>
     </Accordion>
 
-    <Message
-      class="mt-5"
-      severity="success"
-      v-if="editData!.statusChecks.visiting">
-      Meets VATUSA requirements.
-    </Message>
-    <Message class="mt-5" severity="warn" v-else>
-      Does not meet VATUSA requirements.
-    </Message>
+    <template v-if="hasStatusChecks">
+      <Message
+        class="mt-5"
+        severity="success"
+        v-if="editData!.statusChecks!.visiting">
+        Meets VATUSA requirements.
+      </Message>
+      <Message class="mt-5" severity="warn" v-else>
+        Does not meet VATUSA requirements.
+      </Message>
+    </template>
 
     <template #footer>
       <Button
@@ -409,9 +412,9 @@ const rejectApplication = async () => {
     header="Reject Visitor Application"
     @hide="closeReject">
     <p>
-      This will reject <b>{{ compileUsersName(rejectData!.application) }}</b
-      >'s visit application. You must provide a reason, which will be visible to
-      the applicant.
+      This will reject <b>{{ compileUsersName(rejectData!.application) }}</b>'s
+      visit application. You must provide a reason, which will be visible to the
+      applicant.
     </p>
     <FloatLabel variant="on">
       <Textarea

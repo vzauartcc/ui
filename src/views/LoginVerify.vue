@@ -18,6 +18,7 @@ const loading = ref(true);
 
 onMounted(async () => {
   const code = route.query.code;
+  const state = route.query.state;
 
   if (!code || Array.isArray(code)) {
     console.error('invalid or missing auth code');
@@ -28,8 +29,20 @@ onMounted(async () => {
     return;
   }
 
+  if (!state || Array.isArray(state)) {
+    console.error('invalid or missing oauth state');
+
+    toastError(
+      'Error logging in!',
+      'Your login session expired. Please try logging in again.',
+    );
+    router.push('/');
+
+    return;
+  }
+
   try {
-    await userService.processLogin(code);
+    await userService.processLogin(code, state);
 
     await userStore.getUser(true);
 
@@ -63,6 +76,15 @@ onMounted(async () => {
           'Authorization Failure!',
           'Unable to process login, please authorize all requested VATSIM data.',
         );
+      } else if (
+        e.response.status === 400 &&
+        errorMessage.toLowerCase().includes('login session')
+      ) {
+        toastError(
+          'Login Session Expired!',
+          'Your login session expired. Please try logging in again.',
+        );
+        router.push('/');
       } else {
         toastError('Error Logging In!', errorMessage);
       }
