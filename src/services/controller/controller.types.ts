@@ -111,7 +111,6 @@ export interface IVisitApplication {
   application: IVisitorApplication;
 
   statusChecks?: {
-
     visiting: boolean;
     recentlyRostered: boolean;
     hasRating: boolean;
