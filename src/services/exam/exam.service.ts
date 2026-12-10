@@ -29,7 +29,7 @@ export const examService = {
     questionId: string,
     answers: string[],
     timeSpent: number,
-  ): Promise<IExamAttempt> {
+  ): Promise<{ message: string }> {
     return zauApi
       .patch(`exam/attempt/${attemptId}`, {
         json: {
