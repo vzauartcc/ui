@@ -52,6 +52,9 @@ interface IMilestone {
   name: string;
 }
 
+/** `GET /exam` omits `questions`; only the detail endpoint returns them. */
+export type IExamListItem = Omit<IExam, 'questions'>;
+
 export interface IQuestion {
   _id: string;
   text: string;
