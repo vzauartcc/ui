@@ -101,10 +101,10 @@ export const eventService = {
       })
       .json();
   },
-  updateBanner(id: string, url: string) {
+  updateBanner(id: string) {
     return zauApi
       .post(`event/bannerUploaded`, {
-        json: { event: id, imageUrl: url },
+        json: { event: id },
       })
       .json();
   },
