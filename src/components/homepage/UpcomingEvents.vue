@@ -37,7 +37,7 @@ const eventButtonLabel = (event: IEvent) => {
 
   if (!Array.isArray(signups)) return 'More Info & Sign Up';
 
-  const signedUp = signups.some((signup) => signup?.cid === cid);
+  const signedUp = signups.some((signup) => signup.cid === cid);
 
   return signedUp ? 'More Info' : 'More Info & Sign Up';
 };
