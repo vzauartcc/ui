@@ -253,6 +253,7 @@ const maxEndTime = (startTime?: string | Date) => {
                 :stepMinute="15"
                 :maxDate="roundToNearest15Minutes(utcToLocal(new Date()))"
                 :modelValue="initialValues.startTime"
+                :disabled="edit !== null"
                 class="w-full" />
               <label for="startTime" class="required-field"
                 >Start Time (Zulu)</label
@@ -281,6 +282,7 @@ const maxEndTime = (startTime?: string | Date) => {
                 :stepMinute="15"
                 showTime
                 :modelValue="initialValues.endTime"
+                :disabled="edit !== null"
                 class="w-full" />
               <label for="endTime" class="required-field"
                 >End Time (Zulu)</label

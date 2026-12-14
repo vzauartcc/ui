@@ -14,6 +14,7 @@ export interface ITrainingSession {
   studentNotes: string;
   insNotes?: string;
   submitted: boolean;
+  submittedAt?: string;
   vatusaId: number;
   deleted: boolean;
   milestone: IMilestone;
