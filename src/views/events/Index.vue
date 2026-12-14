@@ -57,6 +57,19 @@ const loadLazyArchive = async () => {
   }
 };
 
+const eventButtonLabel = (event: IEvent) => {
+  if (!isLoggedIn.value || !user.value?.isMember) return 'More Info';
+
+  const cid = user.value.cid;
+  const signups = event.signups;
+
+  if (!Array.isArray(signups)) return 'More Info & Sign Up';
+
+  const signedUp = signups.some((signup) => signup?.cid === cid);
+
+  return signedUp ? 'More Info' : 'More Info & Sign Up';
+};
+
 const onPage = (event: DataTablePageEvent) => {
   lazyParams.value.page = event.page + 1;
   lazyParams.value.limit = event.rows;
@@ -83,11 +96,7 @@ const onPage = (event: DataTablePageEvent) => {
             </router-link></span
           >
           <router-link :to="`event/${event.url}`">
-            <Button
-              v-if="isLoggedIn && user?.isMember"
-              class=""
-              label="More Info & Sign Up" />
-            <Button v-else class="" label="More Info" />
+            <Button class="" :label="eventButtonLabel(event)" />
           </router-link>
         </div>
       </template>
