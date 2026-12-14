@@ -254,7 +254,8 @@ const updateController = async (event: FormSubmitEvent) => {
             >
           </FormField>
         </Fieldset>
-        <template v-if="certifications && controller.member">
+        <template
+          v-if="certifications && controller.member && userStore.isTrainingStaff">
           <Fieldset legend="Certifications" class="mt-5">
             <div
               v-for="(opts, level) of certOptions"
