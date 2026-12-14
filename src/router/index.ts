@@ -230,11 +230,6 @@ const routes: RouteRecordRaw[] = [
         meta: {},
       },
       {
-        path: 'training/rating-exams/view/:id',
-        component: () => import('@/components/training/ViewRatingExam.vue'),
-        meta: {},
-      },
-      {
         path: 'training/rating-exams/attempt/:id',
         component: () =>
           import('@/components/training/ViewRatingExamAttempt.vue'),

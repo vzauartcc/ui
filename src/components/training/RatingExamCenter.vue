@@ -67,17 +67,19 @@ const lazyParams = ref({ page: 1, rows: 10, filters: filters.value });
 const studentList = ref<IFeedbackController[]>([]);
 
 onMounted(async () => {
-  try {
-    const data = await ratingExamService.getRatingExams();
+  if (user.value?.isTrainingStaff) {
+    try {
+      const data = await ratingExamService.getRatingExams();
 
-    ratingExams.value = data.filter(
-      (e) =>
-        user.value?.isInstructor ||
-        user.value?.isInstructorAssistant ||
-        e.isActive,
-    );
-  } catch (e) {
-    console.error('error getting rating exams', e);
+      ratingExams.value = data.filter(
+        (e) =>
+          user.value?.isInstructor ||
+          user.value?.isInstructorAssistant ||
+          e.isActive,
+      );
+    } catch (e) {
+      console.error('error getting rating exams', e);
+    }
   }
 
   try {
@@ -166,7 +168,7 @@ const canEdit = (data: IRatingExamAttempt) => {
 </script>
 
 <template>
-  <ProgressSpinner v-if="!ratingExams" />
+  <ProgressSpinner v-if="!ratingExams && user?.isTrainingStaff" />
 
   <Card v-else>
     <template #title>Practical Exam Center</template>
@@ -174,7 +176,7 @@ const canEdit = (data: IRatingExamAttempt) => {
       <Tabs value="0">
         <TabList>
           <Tab value="0">Exam Attempts</Tab>
-          <Tab value="1">Exams</Tab>
+          <Tab v-if="user?.isTrainingStaff" value="1">Exams</Tab>
         </TabList>
         <TabPanels>
           <TabPanel value="0">
@@ -285,7 +287,7 @@ const canEdit = (data: IRatingExamAttempt) => {
             </DataTable>
           </TabPanel>
 
-          <TabPanel value="1">
+          <TabPanel v-if="user?.isTrainingStaff" value="1">
             <DataTable v-model:value="ratingExams" stripedRows size="small">
               <template #header>
                 <div class="flex justify-between">
