@@ -163,7 +163,10 @@ const canEdit = (data: IRatingExamAttempt) => {
   const now = Date.now();
   const created = new Date(data.createdAt).getTime();
 
-  return now < created + 1000 * 60 * 60 * 24;
+  return (
+    now < created + 1000 * 60 * 60 * 24 &&
+    (data.instructorCid === user.value?.cid || userStore.isSeniorStaff)
+  );
 };
 </script>
 
