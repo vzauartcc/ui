@@ -43,8 +43,23 @@ export const discordService = {
       .json();
   },
   saveConfig(config: IBotConfig) {
-    const { _id, id, type: _type, ...updatable } = config;
-    const body: IBotConfigUpdate = updatable;
+    const {
+      id,
+      repostChannels,
+      managedRoles,
+      ironMic,
+      onlineControllers,
+      cleanupChannels,
+      reminderChannels,
+    } = config;
+    const body: IBotConfigUpdate = {
+      repostChannels,
+      managedRoles,
+      ironMic,
+      onlineControllers,
+      cleanupChannels,
+      reminderChannels,
+    };
 
     return zauApi
       .put(`discord/bot/config/${id}`, {
