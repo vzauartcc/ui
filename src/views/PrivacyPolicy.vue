@@ -13,7 +13,7 @@ useTitle('Privacy Policy');
   <Card>
     <template #title>Privacy Policy</template>
     <template #subtitle
-      >Last Updated: <span class="font-bold">01 DEC 2025</span></template
+      >Last Updated: <span class="font-bold">15 DEC 2026</span></template
     >
     <template #content>
       <Accordion multiple>
@@ -26,12 +26,18 @@ useTitle('Privacy Policy');
             </p>
             <ul class="list-disc ml-7 -mt-3 space-y-1">
               <li>
-                non-identifiable information about your browser, operating
-                system, and IP Address,
+                technical information about your browser, operating system,
+                device, and IP address,
               </li>
               <li>
                 activities performed with the Virtual Chicago ARTCC web
-                services, and
+                services,
+              </li>
+              <li>
+                diagnostic data such as logs, error reports, and distributed
+                traces, which may include IP address, user agent, requested
+                URLs, VATSIM Certificate ID and name when logged in, and error
+                details, and
               </li>
               <li>
                 when you encounter an error on our website, information about
@@ -116,8 +122,21 @@ useTitle('Privacy Policy');
               limited capacities, with other users who log onto our site.
             </p>
             <p>
-              We do not sell, or rent your data to any third-parties outside of
-              VATSIM. We do not or share your data for marketing purposes.
+              We use third-party service providers to host, operate, secure, and
+              monitor our services, including DigitalOcean (hosting), Cloudflare
+              (CDN/security), and Grafana Labs (Grafana Cloud, for logs, traces,
+              and error monitoring). These providers process data on our behalf
+              and are limited to providing those services; they do not sell it
+              or use it for marketing.
+            </p>
+            <p>
+              We do not sell or rent your data; we share it with service
+              providers only to operate the service. We do not share your data
+              for marketing purposes.
+            </p>
+            <p>
+              Diagnostic logs and traces are retained for a limited period
+              (currently 14 days) and then deleted.
             </p>
           </AccordionContent>
         </AccordionPanel>

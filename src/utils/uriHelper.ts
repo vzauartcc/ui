@@ -50,18 +50,19 @@ export function getEnvironment(): 'development' | 'staging' | 'production' {
 }
 
 export function getS3Url(): string {
-  if (import.meta.env.VITE_ORIGIN_ENDPOINT) {
-    return import.meta.env.VITE_ORIGIN_ENDPOINT;
+  return resolveS3Origin().replace(/\/+$/, '');
+}
+
+function resolveS3Origin(): string {
+  const candidate =
+    window.env?.VITE_ORIGIN_ENDPOINT || import.meta.env.VITE_ORIGIN_ENDPOINT;
+
+  if (!candidate || !/^https?:\/\//.test(candidate)) {
+    console.error(
+      'VITE_ORIGIN_ENDPOINT is missing or unsubstituted; S3 URLs will resolve relative.',
+    );
+    return '';
   }
 
-  let env = 'production';
-  if (window.location.origin.includes('staging')) {
-    env = 'staging';
-  } else if (window.location.origin.includes('zauartcc.org')) {
-    env = 'prod';
-  } else {
-    env = 'dev';
-  }
-
-  return `https://zauartcc-${env}.sfo3.digitaloceanspaces.com`;
+  return candidate;
 }

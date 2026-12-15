@@ -4,6 +4,7 @@ import { filesService } from '@/services/files/files.service';
 import type { IDownload } from '@/services/files/files.types';
 import { s3Service } from '@/services/s3.service';
 import { useTitle } from '@/utils/title';
+import { useUserStore } from '@/stores/user';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
 import {
@@ -21,7 +22,7 @@ import ProgressBar from 'primevue/progressbar';
 import ProgressSpinner from 'primevue/progressspinner';
 import Select from 'primevue/select';
 import Textarea from 'primevue/textarea';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
@@ -30,27 +31,37 @@ const id = Array.isArray(route.params.id)
   : route.params.id;
 
 const router = useRouter();
+const userStore = useUserStore();
 const { isSubmitting, execute } = useAsyncSubmit();
 const fileData = ref<File | null>(null);
 
-const typeOptions = ref([
-  {
-    name: 'Facility Files',
-    value: 'sectorFiles',
-  },
-  {
-    name: 'Instructor Guides',
-    value: 'insguides',
-  },
-  {
-    name: 'Instructor Reference',
-    value: 'ins',
-  },
-  {
-    name: 'Training Downloads',
-    value: 'training',
-  },
-]);
+const RESTRICTED_CATEGORIES = ['ins', 'insguides'];
+
+const typeOptions = computed(() => {
+  const options = [
+    {
+      name: 'Facility Files',
+      value: 'sectorFiles',
+    },
+    {
+      name: 'Instructor Guides',
+      value: 'insguides',
+    },
+    {
+      name: 'Instructor Reference',
+      value: 'ins',
+    },
+    {
+      name: 'Training Downloads',
+      value: 'training',
+    },
+  ];
+
+  return options.filter(
+    (o) =>
+      userStore.isTrainingStaff || !RESTRICTED_CATEGORIES.includes(o.value),
+  );
+});
 
 const file = ref<IDownload | null>(null);
 const initialValues = ref<Partial<IDownload>>({});

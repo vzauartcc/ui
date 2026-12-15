@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { staffingRequestService } from '@/services/staffingRequest/staffingRequest.service';
-import type { IStaffingRequest } from '@/services/staffingRequest/staffingRequest.types';
+import type { IUpcomingStaffingRequest } from '@/services/staffingRequest/staffingRequest.types';
 import { dateAsMMDDHHMM } from '@/utils/date';
 import Column from 'primevue/column';
 import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
 
-const staffingRequests = ref<IStaffingRequest[] | null>(null);
+const staffingRequests = ref<IUpcomingStaffingRequest[] | null>(null);
 const lazyParams = ref({ page: 1, limit: 10 });
 const archiveLoading = ref(true);
 const totalRequests = ref(0);

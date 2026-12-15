@@ -154,6 +154,8 @@ const createResolver = ({ values }: FormResolverOptions) => {
 
   if (!values.reason?.trim()) {
     errors.reason = [{ message: 'A reason is required' }];
+  } else if (values.reason.trim().length > 500) {
+    errors.reason = [{ message: 'Reason must not exceed 500 characters' }];
   }
 
   return {
@@ -348,7 +350,7 @@ const createLoa = async (event: FormSubmitEvent) => {
             <FloatLabel variant="on">
               <Textarea
                 id="createReason"
-                maxlength="5000"
+                maxlength="500"
                 autoResize
                 class="w-full" />
               <label for="createReason" class="required-field">Reason</label>

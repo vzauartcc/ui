@@ -2,13 +2,14 @@ import { zauApi } from '@/utils/api';
 import type {
   IStaffingRequest,
   IStaffingRequestsResponse,
+  IUpcomingStaffingRequestsResponse,
 } from './staffingRequest.types';
 
 export const staffingRequestService = {
   getUpcomingRequests(
     page = 1,
     limit = 10,
-  ): Promise<IStaffingRequestsResponse> {
+  ): Promise<IUpcomingStaffingRequestsResponse> {
     return zauApi
       .get(`event/staffingRequest/upcoming?page=${page}&limit=${limit}`)
       .json();

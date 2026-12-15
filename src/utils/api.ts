@@ -1,4 +1,5 @@
 import ky, { isHTTPError, type AfterResponseState } from 'ky';
+import { useUserStore } from '@/stores/user';
 import { toastError } from './toast';
 
 // Statuses that are defined to carry no response body. Express discards the body
@@ -41,6 +42,19 @@ export const zauApi = ky.create({
     afterResponse: [withParsableBody],
     beforeError: [
       async ({ options, error }) => {
+        if (isHTTPError(error) && error.response.status === 401) {
+          const userStore = useUserStore();
+
+          if (userStore.isLoggedIn) {
+            await userStore.invalidateSession();
+            toastError(
+              'Session Expired!',
+              'Your session has expired. Please log in again.',
+            );
+            return error;
+          }
+        }
+
         const silent = !!options.context.silent;
 
         if (!silent) {

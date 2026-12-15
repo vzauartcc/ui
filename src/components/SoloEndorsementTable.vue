@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { trainingService } from '@/services/training/training.service';
 import type { ISoloEndorsement } from '@/services/training/training.types';
+import { useUserStore } from '@/stores/user';
 import { dateAsMMDD, localToUTC, utcToLocal } from '@/utils/date';
 import { compileUsersName } from '@/utils/text';
 import { toastSuccess } from '@/utils/toast';
@@ -18,6 +19,7 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 const router = useRouter();
+const userStore = useUserStore();
 
 const { isSubmitting: isSavingEdit, execute: executeSaveEdit } =
   useAsyncSubmit();
@@ -109,6 +111,9 @@ const saveEdit = async () => {
 };
 
 const deleteEndorsement = async () => {
+  if (!userStore.isInstructor) {
+    return;
+  }
   if (!deleteVal.value || !deleteVal.value._id) {
     return;
   }
@@ -171,6 +176,7 @@ const getMaxExpiration = (issuedAt: string): Date => {
           <Icon icon="heroicons:pencil" />
         </span>
         <span
+          v-if="userStore.isInstructor"
           v-tooltip.top="'Revoke Endorsement'"
           @click.prevent="loadDelete(data)"
           class="text-red-500">

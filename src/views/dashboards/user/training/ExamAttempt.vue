@@ -115,33 +115,53 @@ const saveAnswer = async (
       return;
     }
 
-    // Check to see if they changed anything
+    const selectedOptionsPayload = answers.filter((a) => a.trim() !== '');
+
     const savedResponse = attempt.value.responses.find(
       (r) => r.questionId === question._id,
     );
 
+    if (selectedOptionsPayload.length === 0 && !savedResponse) {
+      return;
+    }
+
     if (
-      selectedOptions.value.length === 0 ||
-      (savedResponse &&
-        selectedOptions.value.every((o) =>
-          savedResponse.selectedOptions.includes(o),
-        ) &&
-        savedResponse.selectedOptions.every((o) =>
-          selectedOptions.value.includes(o),
-        ))
+      savedResponse &&
+      selectedOptionsPayload.length === savedResponse.selectedOptions.length &&
+      selectedOptionsPayload.every((o) =>
+        savedResponse.selectedOptions.includes(o),
+      )
     ) {
       return;
     }
 
     isSaving.value = true;
-    const data = await examService.saveAnswer(
+    await examService.saveAnswer(
       attempt.value._id,
       question._id,
       answers,
       timeSpent,
     );
 
-    attempt.value.responses = data.responses;
+    const payload = {
+      questionId: question._id,
+      selectedOptions: selectedOptionsPayload,
+      timeSpent,
+    };
+
+    const index = attempt.value.responses.findIndex(
+      (r) => r.questionId === question._id,
+    );
+    const next = [...attempt.value.responses];
+
+    if (index >= 0) {
+      next[index] = { ...next[index]!, ...payload };
+    } else {
+      // isCorrect is only known after the exam is submitted.
+      next.push({ ...payload, isCorrect: false, question });
+    }
+
+    attempt.value.responses = next;
   } catch (e) {
     console.error('error saving answer', e);
   } finally {
@@ -149,10 +169,10 @@ const saveAnswer = async (
   }
 };
 
-const handleStepChange = (requestedStep: number) => {
+const handleStepChange = async (requestedStep: number) => {
   if (requestedStep === activeQuestion.value) return;
 
-  saveAnswer(
+  await saveAnswer(
     activeQuestion.value,
     selectedOptions.value,
     Date.now() - startTime.value,
@@ -250,10 +270,16 @@ const questionIsAnswered = (id: number) => {
                 <Icon
                   v-if="questionIsAnswered(idx)"
                   icon="heroicons:check-circle-solid"
-                  class="text-green-500 rounded-full border-2 w-8 h-8 inline-flex items-center justify-center no-mt" />
+                  class="text-green-500 rounded-full border-2 w-8 h-8 inline-flex items-center justify-center no-mt"
+                  :class="value === activeQuestion ? 'border-primary' : ''" />
                 <span
                   v-else
-                  class="rounded-full border-2 w-8 h-8 inline-flex items-center justify-center">
+                  class="rounded-full border-2 w-8 h-8 inline-flex items-center justify-center"
+                  :class="
+                    value === activeQuestion
+                      ? 'border-primary bg-primary text-primary-contrast'
+                      : ''
+                  ">
                   {{ value }}
                 </span>
               </button>

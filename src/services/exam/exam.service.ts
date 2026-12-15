@@ -1,8 +1,13 @@
 import { zauApi } from '@/utils/api';
-import type { IExam, IExamAttempt, IExamAttemptsResponse } from './exam.types';
+import type {
+  IExam,
+  IExamAttempt,
+  IExamAttemptsResponse,
+  IExamListItem,
+} from './exam.types';
 
 export const examService = {
-  getExams(): Promise<IExam[]> {
+  getExams(): Promise<IExamListItem[]> {
     return zauApi.get('exam/').json();
   },
   getOwnExams(cid: number): Promise<IExamAttempt[]> {
@@ -29,7 +34,7 @@ export const examService = {
     questionId: string,
     answers: string[],
     timeSpent: number,
-  ): Promise<IExamAttempt> {
+  ): Promise<{ message: string }> {
     return zauApi
       .patch(`exam/attempt/${attemptId}`, {
         json: {

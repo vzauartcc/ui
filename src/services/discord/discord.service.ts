@@ -2,6 +2,7 @@ import { zauApi } from '@/utils/api';
 import type { OAuthState } from '../oauth/oauth.types';
 import type {
   IBotConfig,
+  IBotConfigUpdate,
   IDiscordChannel,
   IDiscordMessage,
   IDiscordRole,
@@ -42,9 +43,27 @@ export const discordService = {
       .json();
   },
   saveConfig(config: IBotConfig) {
+    const {
+      id,
+      repostChannels,
+      managedRoles,
+      ironMic,
+      onlineControllers,
+      cleanupChannels,
+      reminderChannels,
+    } = config;
+    const body: IBotConfigUpdate = {
+      repostChannels,
+      managedRoles,
+      ironMic,
+      onlineControllers,
+      cleanupChannels,
+      reminderChannels,
+    };
+
     return zauApi
-      .put(`discord/bot/config/${config.id}`, {
-        json: config,
+      .put(`discord/bot/config/${id}`, {
+        json: body,
       })
       .json();
   },
