@@ -138,8 +138,13 @@ const closeManualSignup = () => {
   manualSignupData.value = { cid: 0 };
 };
 
-const getAssignedPosition = (cid: number) =>
-  eventData.value?.positions.find((p) => p.takenBy === cid)?.pos ?? 'None';
+const getAssignedPosition = (cid: number) => {
+  const positions = (eventData.value?.positions ?? [])
+    .filter((p) => p.takenBy === cid)
+    .map((p) => p.pos);
+
+  return positions.length ? positions.join(', ') : 'None';
+};
 
 const duplicatedAssignments = computed(() => {
   const counts = new Map<number, number>();
@@ -308,7 +313,7 @@ const showEndorsements = (controller: IController): ICertification[] => {
               class="mx-1 my-1" />
           </template>
         </Column>
-        <Column field="assignedPosition" header="Assigned Position">
+        <Column field="assignedPosition" header="Assigned Position(s)">
           <template #body="{ data }">
             {{ getAssignedPosition(data.cid) }}
           </template>

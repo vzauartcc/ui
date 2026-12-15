@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import RichEditor from '@/components/RichEditor.vue';
+import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
 import type { IFeedbackController } from '@/services/feedback/feedback.types';
 import type {
   ITrainingMilestone,
@@ -9,7 +10,6 @@ import { useUserStore } from '@/stores/user';
 import { localToUTC, roundToNearest15Minutes, utcToLocal } from '@/utils/date';
 import { compileUsersName } from '@/utils/text';
 import { toastError } from '@/utils/toast';
-import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
 import {
   Form,
   FormField,
@@ -54,7 +54,8 @@ const initialValues = ref({
   location: null as number | null,
   progress: null as number | null,
   ots: 0,
-  studentNotes: '',
+  studentNotes:
+    '<p><strong>SESSION:</strong> SB File Name and Number</p><p><strong>SESSION SYNOPSIS:</strong> Brief summary of the scenario that was given to the student and competencies covered in the session</p><p><strong>POINTS OF IMPROVEMENT:</strong></p><p>- Weakness #1</p><p>- Weakness #2</p><p>- Weakness #3</p><p><strong>STRENGTHS:</strong></p><p>- Strength #1</p><p>- Strength #2</p><p>- Strength #3</p><p><strong>INSTRUCTOR RECOMMENDATION:</strong> Repeat or continue to session #</p>',
   insNotes: '',
 });
 
@@ -253,6 +254,7 @@ const maxEndTime = (startTime?: string | Date) => {
                 :stepMinute="15"
                 :maxDate="roundToNearest15Minutes(utcToLocal(new Date()))"
                 :modelValue="initialValues.startTime"
+                :disabled="edit !== null"
                 class="w-full" />
               <label for="startTime" class="required-field"
                 >Start Time (Zulu)</label
@@ -281,6 +283,7 @@ const maxEndTime = (startTime?: string | Date) => {
                 :stepMinute="15"
                 showTime
                 :modelValue="initialValues.endTime"
+                :disabled="edit !== null"
                 class="w-full" />
               <label for="endTime" class="required-field"
                 >End Time (Zulu)</label

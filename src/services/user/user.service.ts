@@ -43,6 +43,6 @@ export const userService = {
     return zauApi.get('user').json();
   },
   deleteUser(cid: number) {
-    return zauApi.delete(`user/gdrp/${cid}`).json();
+    return zauApi.delete(`user/gdpr/${cid}`).json();
   },
 };

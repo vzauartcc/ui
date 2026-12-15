@@ -100,13 +100,29 @@ const confirmDelete = async () => {
   });
 };
 
+const SUBMIT_EDIT_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 const canEdit = (session: ITrainingSession) => {
-  // Not an OTS pass or fail
-  return (
-    (session.ots === 0 || session.ots === 3) &&
-    // TA or instructor
-    (userStore.isSeniorStaff || userStore.isSelf)
-  );
+  if (session.ots !== 0 && session.ots !== 3) {
+    return false;
+  }
+
+  if (
+    !userStore.isSeniorStaff &&
+    session.instructorCid !== userStore.user?.cid
+  ) {
+    return false;
+  }
+
+  if (
+    session.submitted &&
+    session.submittedAt &&
+    Date.now() - new Date(session.submittedAt).getTime() > SUBMIT_EDIT_WINDOW_MS
+  ) {
+    return false;
+  }
+
+  return true;
 };
 
 const canDelete = (session: ITrainingSession) => {

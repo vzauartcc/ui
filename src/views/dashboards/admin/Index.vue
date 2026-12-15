@@ -73,7 +73,7 @@ onMounted(async () => {
     };
 
     feedbackChart.value = {
-      labels: data.hours.map((d) => `${d.month} ${d.year}`),
+      labels: data.feedback.map((d) => `${d.month} ${d.year}`),
       datasets: [
         {
           label: 'Feedback Submitted',
@@ -85,16 +85,14 @@ onMounted(async () => {
       ],
     };
 
+    const ratings = data.counts.byRating.filter((r) => r._id > 0 && !!r.rating);
+
     ratingChart.value = {
-      labels: data.counts.byRating
-        .filter((r) => r._id > 0)
-        .map((r) => r.rating),
+      labels: ratings.map((r) => r.rating),
       datasets: [
         {
           label: 'Count',
-          data: data.counts.byRating
-            .filter((r) => r._id > 0)
-            .map((d) => d.count),
+          data: ratings.map((r) => r.count),
           borderColor: documentStyle.getPropertyValue('--p-core-blue'),
           backgroundColor: documentStyle.getPropertyValue('--p-core-blue'),
         },

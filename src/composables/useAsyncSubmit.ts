@@ -39,12 +39,12 @@ export function useAsyncSubmit(
   };
 
   if (options.blockNavigation) {
-    onBeforeRouteLeave((_to, _from, next) => {
-      if (navigationBlocked) {
-        deferredNavigation = () => next();
-      } else {
-        next();
-      }
+    onBeforeRouteLeave(() => {
+      if (!navigationBlocked) return true;
+
+      return new Promise<boolean>((resolve) => {
+        deferredNavigation = () => resolve(true);
+      });
     });
   }
 

@@ -3,6 +3,7 @@ import { eventService } from '@/services/events/events.service';
 import type { IEvent } from '@/services/events/events.types';
 import { staffingRequestService } from '@/services/staffingRequest/staffingRequest.service';
 import type { IStaffingRequest } from '@/services/staffingRequest/staffingRequest.types';
+import { useUserStore } from '@/stores/user';
 import { dateAsMMDDHHMM } from '@/utils/date';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
@@ -18,6 +19,8 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Event Management');
 
+const userStore = useUserStore();
+
 const events = ref<IEvent[] | null>(null);
 
 const staffingRequests = ref<IStaffingRequest[] | null>(null);
@@ -32,7 +35,7 @@ const lazyPastParams = ref({ page: 1, limit: 10 });
 
 onMounted(async () => {
   loadLazyArchive();
-  loadLazyStaffingRequests();
+  if (userStore.isEventsTeam) loadLazyStaffingRequests();
   loadEvents();
 });
 
@@ -90,10 +93,10 @@ const loadLazyStaffingRequests = async () => {
 };
 
 const onStaffingPage = (event: DataTablePageEvent) => {
-  lazyPastParams.value.page = event.page + 1;
-  lazyPastParams.value.limit = event.rows;
+  lazyStaffingRequestParams.value.page = event.page + 1;
+  lazyStaffingRequestParams.value.limit = event.rows;
 
-  loadLazyArchive();
+  loadLazyStaffingRequests();
 };
 
 const eventDeleteData = ref<IEvent | null>(null);
@@ -208,8 +211,8 @@ const isInPast = (date?: Date | string) => {
     </template>
   </Card>
 
-  <ProgressSpinner v-if="!staffingRequests" />
-  <Card v-else>
+  <ProgressSpinner v-if="userStore.isEventsTeam && !staffingRequests" />
+  <Card v-else-if="userStore.isEventsTeam">
     <template #title>Staffing Requests</template>
     <template #content>
       <DataTable

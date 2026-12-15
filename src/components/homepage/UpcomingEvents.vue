@@ -28,6 +28,19 @@ onMounted(async () => {
     console.error('error getting upcoming events', e);
   }
 });
+
+const eventButtonLabel = (event: IEvent) => {
+  if (!isLoggedIn.value || !user.value?.isMember) return 'More Info';
+
+  const cid = user.value.cid;
+  const signups = event.signups;
+
+  if (!Array.isArray(signups)) return 'More Info & Sign Up';
+
+  const signedUp = signups.some((signup) => signup.cid === cid);
+
+  return signedUp ? 'More Info' : 'More Info & Sign Up';
+};
 </script>
 
 <template>
@@ -66,7 +79,7 @@ onMounted(async () => {
               type="button"
               as="router-link"
               :to="`/event/${item.url}`"
-              :label="`More Info${isLoggedIn && user?.isMember ? ' & Sign Up' : ''}`"
+              :label="eventButtonLabel(item)"
               rounded />
           </div>
         </div>

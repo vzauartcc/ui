@@ -15,6 +15,8 @@ export interface IBotConfig {
   reminderChannels: Record<string, string>;
 }
 
+export type IBotConfigUpdate = Omit<IBotConfig, '_id' | 'id' | 'type'>;
+
 export interface IManagedRole {
   key: string;
   roleId: string;

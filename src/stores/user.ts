@@ -108,12 +108,30 @@ export const useUserStore = defineStore('user', () => {
     }
   }
 
+  async function invalidateSession() {
+    user.value = null;
+
+    const requiresAuth = router.currentRoute.value.matched.some(
+      (record) =>
+        record.meta.loggedIn ||
+        record.meta.isAdmin ||
+        record.meta.isEventsTeam ||
+        record.meta.isTrainingStaff ||
+        record.meta.isStaffOrTrainingStaff,
+    );
+
+    if (requiresAuth) {
+      await router.push('/');
+    }
+  }
+
   return {
     hasQueryCompleted,
     isLoggedIn,
     user,
     getUser,
     logout,
+    invalidateSession,
     hasRoles,
     hasRating,
     isSelf,

@@ -16,6 +16,7 @@ declare module 'vue-router' {
     requiredRating?: number;
     isAdmin?: boolean;
     isStaff?: boolean;
+    isEventsTeam?: boolean;
     isTrainingStaff?: boolean;
     isStaffOrTrainingStaff?: boolean;
     requiredRoles?: string[];
@@ -226,11 +227,6 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'training/rating-exams',
         component: () => import('@/components/training/RatingExamCenter.vue'),
-        meta: {},
-      },
-      {
-        path: 'training/rating-exams/view/:id',
-        component: () => import('@/components/training/ViewRatingExam.vue'),
         meta: {},
       },
       {
@@ -511,7 +507,9 @@ const routes: RouteRecordRaw[] = [
         path: 'events/requests/:id',
         component: () =>
           import('@/views/dashboards/admin/events/EditStaffingRequest.vue'),
-        meta: {},
+        meta: {
+          isEventsTeam: true,
+        },
       },
       {
         path: 'events/:slug',
@@ -610,6 +608,7 @@ router.beforeEach(async (to) => {
   if (
     to.meta.loggedIn ||
     to.meta.isAdmin ||
+    to.meta.isEventsTeam ||
     to.meta.isTrainingStaff ||
     to.meta.isStaffOrTrainingStaff
   ) {
@@ -628,6 +627,11 @@ router.beforeEach(async (to) => {
     }
 
     if (to.meta.requiredRoles && !userStore.hasRoles(to.meta.requiredRoles)) {
+      console.error('[router] You do not have permission to view this page.');
+      return '/';
+    }
+
+    if (to.meta.isEventsTeam && !userStore.isEventsTeam) {
       console.error('[router] You do not have permission to view this page.');
       return '/';
     }

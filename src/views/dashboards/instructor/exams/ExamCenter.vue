@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
 import { examService } from '@/services/exam/exam.service';
-import type { IExam, IExamAttempt } from '@/services/exam/exam.types';
+import type { IExamAttempt, IExamListItem } from '@/services/exam/exam.types';
 import { feedbackService } from '@/services/feedback/feedback.service';
 import type { IFeedbackController } from '@/services/feedback/feedback.types';
 import { useUserStore } from '@/stores/user';
@@ -46,7 +46,7 @@ interface GenericFilter {
 
 const userStore = useUserStore();
 
-const exams = ref<IExam[] | null>(null);
+const exams = ref<IExamListItem[] | null>(null);
 const examAttempts = ref<IExamAttempt[] | null>(null);
 const archiveLoading = ref(true);
 const totalSessions = ref(0);
@@ -368,11 +368,6 @@ const deleteExamAttempt = async () => {
               <Column field="certification" header="Milestone">
                 <template #body="{ data }">
                   {{ data.certification.name }}
-                </template>
-              </Column>
-              <Column field="questions" header="Questions">
-                <template #body="{ data }">
-                  {{ data.questions.length }}
                 </template>
               </Column>
               <Column field="isActive" header="Active">
