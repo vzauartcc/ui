@@ -251,7 +251,8 @@ const fetchSectorsData = async () => {
 // Derived ownership indexes
 // ---------------------------------------------------------------------------
 
-const clone = <T>(value: T): T => structuredClone(value);
+// structuredClone rejects Vue reactive proxies.
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 const byName = (features: Array<any>, name: string) =>
   features.find((f: any) => f.properties.name === name);

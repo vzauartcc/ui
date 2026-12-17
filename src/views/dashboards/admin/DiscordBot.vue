@@ -58,8 +58,8 @@ const loadBotConfig = async () => {
 
     const data = await discordService.getConfig(selectedServer.value);
 
-    config.value = structuredClone(data);
-    oldConfig.value = structuredClone(data);
+    config.value = JSON.parse(JSON.stringify(data));
+    oldConfig.value = JSON.parse(JSON.stringify(data));
   } catch (error) {
     console.error('error getting bot config', error);
   } finally {
@@ -104,7 +104,7 @@ const saveConfig = async () => {
       'Config Saved!',
       'Discord configuration has been successfully saved!',
     );
-    oldConfig.value = structuredClone(configToSave);
+    oldConfig.value = JSON.parse(JSON.stringify(configToSave));
   });
 };
 </script>

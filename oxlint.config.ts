@@ -13,6 +13,8 @@ export default defineConfig({
     'no-console': 'off',
     // Vue project: Pinia/Vue composables named `use*` trip React's hook heuristic.
     'react-hooks/rules-of-hooks': 'off',
+    // structuredClone throws on Vue reactive proxies.
+    'unicorn/prefer-structured-clone': 'off',
   },
   ignorePatterns: [
     ...cloudflare.ignorePatterns,

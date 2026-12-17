@@ -327,8 +327,8 @@ const getCurrentSplit = async () => {
   try {
     const data = await splitService.getOwnership();
 
-    currentSplit.value = structuredClone(data);
-    liveSplit.value = structuredClone(data);
+    currentSplit.value = JSON.parse(JSON.stringify(data));
+    liveSplit.value = JSON.parse(JSON.stringify(data));
 
     populateActivePositions(data.ownership);
   } catch (error) {
@@ -375,11 +375,11 @@ const saveSplit = async (
     const live = liveSplit.value;
 
     if (current) {
-      current.ownership = structuredClone(data);
+      current.ownership = JSON.parse(JSON.stringify(data));
     }
 
     if (live) {
-      live.ownership = structuredClone(data);
+      live.ownership = JSON.parse(JSON.stringify(data));
     }
 
     populateActivePositions(data);
@@ -396,11 +396,11 @@ const resetSplit = async () => {
     const live = liveSplit.value;
 
     if (current) {
-      current.ownership = structuredClone(data);
+      current.ownership = JSON.parse(JSON.stringify(data));
     }
 
     if (live) {
-      live.ownership = structuredClone(data);
+      live.ownership = JSON.parse(JSON.stringify(data));
     }
 
     populateActivePositions(data);
