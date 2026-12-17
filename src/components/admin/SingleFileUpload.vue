@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import Button from 'primevue/button';
-import FileUpload, { type FileUploadSelectEvent } from 'primevue/fileupload';
+import FileUpload from 'primevue/fileupload';
+import type { FileUploadSelectEvent } from 'primevue/fileupload';
 import Message from 'primevue/message';
 import { nextTick, useTemplateRef } from 'vue';
 
@@ -17,8 +18,14 @@ const props = withDefaults(
 
 const modelValue = defineModel<File | null>({ default: null });
 
-const fileUploadRef =
-  useTemplateRef<InstanceType<typeof FileUpload>>('fileUploadRef');
+// PrimeVue's public instance types omit the internal state this component drives.
+type FileUploadInstance = InstanceType<typeof FileUpload> & {
+  clear?: () => void;
+  files?: Array<File>;
+  messages?: Array<string> | null;
+};
+
+const fileUploadRef = useTemplateRef<FileUploadInstance>('fileUploadRef');
 
 const onFileSelect = (event: FileUploadSelectEvent) => {
   if (event.files && event.files.length > 0) {
@@ -31,13 +38,13 @@ const onClear = () => {
 };
 
 const removeFile = () => {
-  (fileUploadRef.value as unknown as { clear: () => void } | null)?.clear();
+  fileUploadRef.value?.clear?.();
 };
 
 const handleChoose = async (
   chooseCallback: () => void,
   clearCallback: () => void,
-  files: File[],
+  files: Array<File>,
 ) => {
   if (files.length > 0) {
     clearCallback();
@@ -61,13 +68,11 @@ const onReplaceDrop = (event: DragEvent) => {
   event.stopPropagation();
 
   const file = event.dataTransfer?.files[0];
-  if (!file || !fileUploadRef.value) return;
+  if (!file || !fileUploadRef.value) {
+    return;
+  }
 
-  const fu = fileUploadRef.value as unknown as {
-    files: File[];
-    clear: () => void;
-    messages: string[] | null;
-  };
+  const fu = fileUploadRef.value;
 
   if (file.size > props.maxFileSize) {
     fu.messages = [
@@ -76,14 +81,12 @@ const onReplaceDrop = (event: DragEvent) => {
     return;
   }
 
-  fu.clear();
+  fu.clear?.();
   fu.files = [file];
   modelValue.value = file;
 };
 
-const getFileCount = () =>
-  (fileUploadRef.value as unknown as { files: File[] } | null)?.files.length ??
-  0;
+const getFileCount = () => fileUploadRef.value?.files?.length ?? 0;
 
 defineExpose({ getFileCount });
 </script>

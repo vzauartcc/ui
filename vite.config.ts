@@ -6,7 +6,11 @@ import vueDevTools from 'vite-plugin-vue-devtools';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '');
+  const env: Record<string, string | undefined> = loadEnv(
+    mode,
+    process.cwd(),
+    '',
+  );
 
   return {
     define: {
@@ -24,9 +28,9 @@ export default defineConfig(({ mode }) => {
         name: 'index-html-env',
         apply: 'serve',
         transformIndexHtml: (html) =>
-          html.replace(
+          html.replaceAll(
             /\$(VITE_ORIGIN_ENDPOINT|NODE_ENV)/g,
-            (_, key) => env[key] || '',
+            (_, key) => env[String(key)] || '',
           ),
       },
     ],
