@@ -35,7 +35,10 @@ const visible = ref(false);
 
 onMounted(async () => {
   loadLazyArchive();
+  loadOpenSessions();
+});
 
+const loadOpenSessions = async () => {
   try {
     const data = await trainingService.getOpenSessions();
 
@@ -43,7 +46,7 @@ onMounted(async () => {
   } catch (error) {
     console.error('error getting open sessions', error);
   }
-});
+};
 
 const loadLazyArchive = async () => {
   archiveLoading.value = true;
@@ -99,6 +102,7 @@ const confirmDelete = async () => {
     closeDelete();
 
     loadLazyArchive();
+    loadOpenSessions();
   });
 };
 
