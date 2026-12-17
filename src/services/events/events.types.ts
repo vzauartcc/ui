@@ -26,7 +26,8 @@ export interface IPosition {
   createdAt: string; // ISO date
   updatedAt: string; // ISO date
   user: IController | null;
-  takenBy?: number;
+  // `null` clears an assignment; the Unassigned option selects it.
+  takenBy?: number | null;
 }
 
 export interface ISignup {

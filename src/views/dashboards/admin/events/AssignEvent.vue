@@ -77,7 +77,7 @@ const assignedCids = computed(
     new Set(
       (eventData.value?.positions ?? [])
         .map((p) => p.takenBy)
-        .filter((cid): cid is number => cid !== undefined),
+        .filter((cid): cid is number => cid !== null && cid !== undefined),
     ),
 );
 
