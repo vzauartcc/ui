@@ -337,6 +337,9 @@ const getCurrentSplit = async () => {
 };
 
 const populateActivePositions = (data: IOwnership) => {
+  // Rebuild from scratch; otherwise every save appends duplicates.
+  activePositions.value = [defaultSector];
+
   const allValues = [
     ...Object.values(data.zau.high),
     ...Object.values(data.zau.low),
