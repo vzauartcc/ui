@@ -33,15 +33,15 @@ onMounted(async () => {
 
     useTitle(data.name);
     user.value = data;
-  } catch (e) {
-    console.error('error getting user details', e);
+  } catch (error) {
+    console.error('error getting user details', error);
   }
 
   try {
     const hours = await controllerService.getUserActivity(cid);
     stats.value = hours;
-  } catch (e) {
-    console.error('error getting user activity', e);
+  } catch (error) {
+    console.error('error getting user activity', error);
   }
 });
 
@@ -55,7 +55,7 @@ const randomAvatarColor = (): string => {
     '#4aa564',
   ];
 
-  return vals[Math.floor(Math.random() * vals.length)]!;
+  return vals[Math.floor(Math.random() * vals.length)] ?? '#000000';
 };
 </script>
 

@@ -12,12 +12,11 @@ import { capitalize, textSort } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
-import {
-  Form,
-  FormField,
-  type FormInstance,
-  type FormResolverOptions,
-  type FormSubmitEvent,
+import { Form, FormField } from '@primevue/forms';
+import type {
+  FormInstance,
+  FormResolverOptions,
+  FormSubmitEvent,
 } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -42,9 +41,9 @@ const id = Array.isArray(route.params.id)
   ? route.params.id[0]
   : route.params.id;
 
-const ratingExams = ref<IRatingExam[] | null>(null);
+const ratingExams = ref<Array<IRatingExam> | null>(null);
 
-const students = ref<IFeedbackController[] | null>(null);
+const students = ref<Array<IFeedbackController> | null>(null);
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 
@@ -67,7 +66,7 @@ interface IPartialIndicator {
 interface IPartialAttempt {
   ratingExamId: string;
   studentCid: number;
-  indicators: IPartialIndicator[];
+  indicators: Array<IPartialIndicator>;
   notes: string;
   theoryNotes: string;
   practicalNotes: string;
@@ -76,7 +75,7 @@ interface IPartialAttempt {
 const initialValues = ref<IPartialAttempt>({
   ratingExamId: '-1',
   studentCid: -1,
-  indicators: [] as IRatingExamAttemptIndicator[],
+  indicators: [] as Array<IRatingExamAttemptIndicator>,
   notes: '',
   theoryNotes: '',
   practicalNotes: '',
@@ -87,16 +86,16 @@ onMounted(async () => {
     const data = await ratingExamService.getRatingExams();
 
     ratingExams.value = data.filter((r) => r.isActive);
-  } catch (e) {
-    console.error('error loading rating exams', e);
+  } catch (error) {
+    console.error('error loading rating exams', error);
   }
 
   try {
     const data = await feedbackService.getControllerList();
 
     students.value = data;
-  } catch (e) {
-    console.error('error getting student list', e);
+  } catch (error) {
+    console.error('error getting student list', error);
   }
 
   try {
@@ -127,15 +126,15 @@ onMounted(async () => {
           ),
       );
     }
-  } catch (e) {
-    console.error('error getting attempt data', e);
+  } catch (error) {
+    console.error('error getting attempt data', error);
   }
 });
 
 const resolver = ({
   values,
 }: FormResolverOptions & { values: Partial<IPartialAttempt> }) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (values.indicators === undefined) {
     errors.indicators = [{ message: 'Indicators are required.' }];
@@ -152,7 +151,9 @@ const resolver = ({
 };
 
 const saveAttempt = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 
@@ -225,11 +226,11 @@ const changeRatingExam = async (newVal: string) => {
 type IndicatorType = IPartialIndicator['type'];
 type GroupedIndicators = Record<
   IndicatorType,
-  Record<string, IPartialIndicator[]>
+  Record<string, Array<IPartialIndicator>>
 >;
 
 const groupedIndicators = computed<GroupedIndicators>(() => {
-  const indicators: IPartialIndicator[] =
+  const indicators: Array<IPartialIndicator> =
     formRef.value?.getFieldState('indicators')?.value ?? [];
 
   const groups: GroupedIndicators = {
@@ -238,14 +239,17 @@ const groupedIndicators = computed<GroupedIndicators>(() => {
   };
 
   for (const indicator of indicators) {
-    groups[indicator.type][indicator.category] ??= [];
-    groups[indicator.type][indicator.category]!.push(indicator);
+    const category = (groups[indicator.type][indicator.category] ??= []);
+
+    category.push(indicator);
   }
 
   return groups;
 });
 
-const getTotalIndicators = (categories: Record<string, IPartialIndicator[]>) =>
+const getTotalIndicators = (
+  categories: Record<string, Array<IPartialIndicator>>,
+) =>
   Object.values(categories).reduce(
     (total, indicators) => total + indicators.length,
     0,
@@ -268,7 +272,9 @@ const updateIndicator = (
     (i: IPartialIndicator) => i.indicatorId === indicatorId,
   );
 
-  if (index === -1) return;
+  if (index === -1) {
+    return;
+  }
 
   const updated = [...indicators];
 
@@ -302,10 +308,12 @@ const editNote = (id: string) => {
     (i: IPartialIndicator) => i.indicatorId === id,
   );
 
-  if (index === -1) return;
+  if (index === -1) {
+    return;
+  }
 
   editNoteData.value = {
-    id: id,
+    id,
     name: indicators[index].name,
     notes: indicators[index].notes,
   };
@@ -330,7 +338,7 @@ const saveNote = () => {
 };
 
 const pointsDeducted = computed(() => {
-  const indicators: IPartialIndicator[] =
+  const indicators: Array<IPartialIndicator> =
     formRef.value?.getFieldState('indicators')?.value ?? [];
 
   return (

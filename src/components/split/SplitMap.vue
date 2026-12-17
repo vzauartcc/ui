@@ -32,15 +32,14 @@ interface PositionData extends ISplitPosition {
   color?: string;
   isSpecial?: boolean;
   active?: boolean;
-  [key: string]: any;
 }
 
 interface PositionsByCenter {
-  zau: PositionData[];
-  zmp: PositionData[];
-  zob: PositionData[];
-  zid: PositionData[];
-  zkc: PositionData[];
+  zau: Array<PositionData>;
+  zmp: Array<PositionData>;
+  zob: Array<PositionData>;
+  zid: Array<PositionData>;
+  zkc: Array<PositionData>;
 }
 
 interface PositionInternal extends PositionData {
@@ -91,13 +90,13 @@ interface SpecialLegendRow {
 interface SpecialLegendItem {
   key: string;
   title: string;
-  rows: SpecialLegendRow[];
+  rows: Array<SpecialLegendRow>;
 }
 
 interface LegendGroup {
   title: string;
-  items: LegendItem[];
-  specialItems?: SpecialLegendItem[];
+  items: Array<LegendItem>;
+  specialItems?: Array<SpecialLegendItem>;
 }
 
 const ZOB_COLORS = [
@@ -160,13 +159,13 @@ const CENTER_PREFIX: Record<'zau' | 'zmp' | 'zob' | 'zid' | 'zkc', string> = {
   zkc: 'KC',
 };
 
-const staticCorridorCoords: Record<string, [number, number]> = {
+const staticCorridorCoords = {
   iowCorridor: [42.182026, -90.919368],
   bdfSplit: [40.9, -90.4],
   bvtCorridor: [41.375229, -88.163288],
   eonLow: [41.120992, -88.302134],
   pmmKubbs: [42.77505, -86.045098],
-};
+} satisfies Record<string, [number, number]>;
 
 const MAP_BOUNDS: [[number, number], [number, number]] = [
   [39.610179882405795, -96.31045234346043],
@@ -214,7 +213,9 @@ let resizeObserver: ResizeObserver | null = null;
 
 const fitMapToData = () => {
   const map = mapRef.value;
-  if (!map) return;
+  if (!map) {
+    return;
+  }
   map.fitBounds(MAP_BOUNDS, { padding: [0, 0] });
 };
 
@@ -241,8 +242,8 @@ onBeforeUnmount(() => {
 const fetchSectorsData = async () => {
   try {
     geojson.value = await splitService.getGeojson();
-  } catch (e) {
-    console.error('Critical error during map data fetching:', e);
+  } catch (error) {
+    console.error('Critical error during map data fetching:', error);
   }
 };
 
@@ -250,7 +251,10 @@ const fetchSectorsData = async () => {
 // Derived ownership indexes
 // ---------------------------------------------------------------------------
 
-const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+const clone = <T>(value: T): T => structuredClone(value);
+
+const byName = (features: Array<any>, name: string) =>
+  features.find((f: any) => f.properties.name === name);
 
 const positions = computed<
   Record<'zau' | 'zmp' | 'zob' | 'zid' | 'zkc', Map<string, PositionInternal>>
@@ -306,9 +310,15 @@ const sectorOwner = computed<{
   const low = new Map<string, PositionInternal>();
   for (const [positionId, owned] of positionOwned.value) {
     const position = positions.value.zau.get(positionId);
-    if (!position) continue;
-    for (const sectorId of owned.ownedHigh) high.set(sectorId, position);
-    for (const sectorId of owned.ownedLow) low.set(sectorId, position);
+    if (!position) {
+      continue;
+    }
+    for (const sectorId of owned.ownedHigh) {
+      high.set(sectorId, position);
+    }
+    for (const sectorId of owned.ownedLow) {
+      low.set(sectorId, position);
+    }
   }
   return { high, low };
 });
@@ -330,20 +340,23 @@ const getOwner = (sectorFeature: any): Owner => {
 const averageColors = (colorA: string, colorB: string): string => {
   const matchA = colorA.match(/\w\w/g);
   const matchB = colorB.match(/\w\w/g);
-  if (!matchA || !matchB) return '#808080';
+  if (!matchA || !matchB) {
+    return '#808080';
+  }
 
-  const [rA, gA, bA] = matchA.map((c) => parseInt(c, 16));
-  const [rB, gB, bB] = matchB.map((c) => parseInt(c, 16));
-  const r = Math.round((rA! + rB!) * 0.5)
-    .toString(16)
-    .padStart(2, '0');
-  const g = Math.round((gA! + gB!) * 0.5)
-    .toString(16)
-    .padStart(2, '0');
-  const b = Math.round((bA! + bB!) * 0.5)
-    .toString(16)
-    .padStart(2, '0');
-  return '#' + r + g + b;
+  const channelsA = matchA.map((c) => Number.parseInt(c, 16));
+  const channelsB = matchB.map((c) => Number.parseInt(c, 16));
+
+  const channel = (index: number) => {
+    const a = channelsA.at(index) ?? 0;
+    const b = channelsB.at(index) ?? 0;
+
+    return Math.round((a + b) * 0.5)
+      .toString(16)
+      .padStart(2, '0');
+  };
+
+  return '#' + channel(0) + channel(1) + channel(2);
 };
 
 const colorZauSectors = (
@@ -351,7 +364,9 @@ const colorZauSectors = (
   level: 'high' | 'low',
   colorMap: Record<string, string>,
 ) => {
-  if (!raw) return { type: 'FeatureCollection', features: [] };
+  if (!raw) {
+    return { type: 'FeatureCollection', features: [] };
+  }
 
   const newSectors = clone(raw);
   const ownership = props.ownershipData.zau[level];
@@ -422,7 +437,9 @@ const zauColorMap = computed<Record<string, string>>(() => {
 });
 
 const zauColored = computed(() => {
-  if (!geojson.value) return null;
+  if (!geojson.value) {
+    return null;
+  }
   const colorMap = zauColorMap.value;
   return {
     high: colorZauSectors(geojson.value.sectors.high, 'high', colorMap),
@@ -436,12 +453,12 @@ const zauColored = computed(() => {
 
 const assignColors = (
   ownership: Record<string, string>,
-  palette: string[],
+  palette: Array<string>,
 ): Record<string, string> => {
   const activePositions = [...new Set(Object.values(ownership))].sort();
   const colorMap: Record<string, string> = {};
   activePositions.forEach((positionId, index) => {
-    colorMap[positionId] = palette[index % palette.length]!;
+    colorMap[positionId] = palette[index % palette.length] ?? '#808080';
   });
   return colorMap;
 };
@@ -449,9 +466,11 @@ const assignColors = (
 const colorNeighbor = (
   raw: any,
   ownership: Record<string, string>,
-  palette: string[],
+  palette: Array<string>,
 ) => {
-  if (!raw) return raw;
+  if (!raw) {
+    return raw;
+  }
   const copy = clone(raw);
   const colorMap = assignColors(ownership, palette);
   copy.features.forEach((feature: any) => {
@@ -465,7 +484,9 @@ const colorNeighbor = (
 };
 
 const zobColored = computed(() => {
-  if (!geojson.value) return null;
+  if (!geojson.value) {
+    return null;
+  }
   const ownership = props.ownershipData.zob ?? {};
   return {
     high: colorNeighbor(geojson.value.zob.high, ownership, ZOB_COLORS),
@@ -474,7 +495,9 @@ const zobColored = computed(() => {
 });
 
 const zmpColored = computed(() => {
-  if (!geojson.value) return null;
+  if (!geojson.value) {
+    return null;
+  }
   const ownership = props.ownershipData.zmp ?? {};
   return {
     high: colorNeighbor(geojson.value.zmp.high, ownership, ZMP_COLORS),
@@ -483,7 +506,9 @@ const zmpColored = computed(() => {
 });
 
 const zidColored = computed(() => {
-  if (!geojson.value) return null;
+  if (!geojson.value) {
+    return null;
+  }
   const ownership = props.ownershipData.zid ?? {};
   return {
     high: colorNeighbor(geojson.value.zid.high, ownership, ZID_COLORS),
@@ -492,7 +517,9 @@ const zidColored = computed(() => {
 });
 
 const zkcColored = computed(() => {
-  if (!geojson.value) return null;
+  if (!geojson.value) {
+    return null;
+  }
   const ownership = props.ownershipData.zkc ?? {};
   return {
     high: colorNeighbor(geojson.value.zkc.high, ownership, ZKC_COLORS),
@@ -508,7 +535,7 @@ const getSectorStyle = (feature: any) => {
   const fillColor = feature.properties.ownerColor || '#808080';
   return {
     color: '#3f3f3f',
-    fillColor: fillColor,
+    fillColor,
     opacity: 1,
     weight: 1,
     fillOpacity: 1,
@@ -552,14 +579,20 @@ const getSectorOwnerInfo = (
     };
   }
 
-  const ownership = props.ownershipData[center!];
+  if (!center) {
+    return { id, callsign: 'N/A', ownerColor: '#808080' };
+  }
+
+  const ownership = props.ownershipData[center];
   const ownerId = ownership?.[id];
-  const owner = ownerId ? positions.value[center!].get(String(ownerId)) : null;
+  const owner = ownerId
+    ? positions.value[center].get(String(ownerId))
+    : undefined;
   const ownerName = owner?.name ?? '';
   return {
     id,
     callsign: owner
-      ? `${CENTER_PREFIX[center!]}_${owner.id}_CTR - ${ownerName}`
+      ? `${CENTER_PREFIX[center]}_${owner.id}_CTR - ${ownerName}`
       : 'N/A',
     ownerColor: owner?.color ?? '#808080',
   };
@@ -594,7 +627,9 @@ const corridorLabel = (
   b: any,
   text: (ownerA: Owner, ownerB: Owner) => string,
 ): CorridorLabel | null => {
-  if (!a || !b) return null;
+  if (!a || !b) {
+    return null;
+  }
   const ownerA = getOwner(a);
   const ownerB = getOwner(b);
   const colorA = a.properties.ownerColor;
@@ -612,12 +647,11 @@ const corridorLabel = (
 
 const specialSectors = computed(() => {
   const zau = zauColored.value;
-  if (!zau) return null;
+  if (!zau) {
+    return null;
+  }
   const high = zau.high.features;
   const low = zau.low.features;
-  const byName = (features: any[], name: string) =>
-    features.find((f: any) => f.properties.name === name);
-
   const iow = corridorLabel(
     byName(high, 'COTON'),
     byName(high, 'IOWA CITY'),
@@ -706,7 +740,7 @@ const zkcOptions = {
 
 const geojsonOptions = computed(() => ({
   style: getSectorStyle,
-  onEachFeature: onEachFeature,
+  onEachFeature,
 }));
 
 const buildLegendGroup = (
@@ -717,7 +751,7 @@ const buildLegendGroup = (
   const prefix = CENTER_PREFIX[center];
   const positionMap = positions.value[center];
   const activePositions = [...new Set(Object.values(ownership))].sort();
-  const items: LegendItem[] = activePositions.map((positionId) => {
+  const items: Array<LegendItem> = activePositions.map((positionId) => {
     const pos = positionMap.get(String(positionId));
     return {
       label: `${prefix}_${positionId}_CTR - ${pos?.frequency ?? ''}`,
@@ -730,20 +764,24 @@ const buildLegendGroup = (
 
 const filterOwnershipByLevel = (
   ownership: Record<string, string>,
-  features: any[] | undefined,
+  features: Array<any> | undefined,
 ): Record<string, string> => {
-  if (!features) return {};
+  if (!features) {
+    return {};
+  }
   const result: Record<string, string> = {};
   for (const feature of features) {
     const sectorId = String(feature.properties.id);
     const ownerId = ownership[sectorId];
-    if (ownerId !== undefined) result[sectorId] = ownerId;
+    if (ownerId !== undefined) {
+      result[sectorId] = ownerId;
+    }
   }
   return result;
 };
 
-const legendGroups = computed<LegendGroup[]>(() => {
-  const groups: LegendGroup[] = [];
+const legendGroups = computed<Array<LegendGroup>>(() => {
+  const groups: Array<LegendGroup> = [];
 
   const zauOwnership = props.ownershipData.zau[activeLevel.value];
   const zau = buildLegendGroup(
@@ -755,7 +793,9 @@ const legendGroups = computed<LegendGroup[]>(() => {
     zauColorMap.value,
   );
   zau.specialItems = specialLegendItems.value;
-  if (zau.items.length > 0 || zau.specialItems.length > 0) groups.push(zau);
+  if (zau.items.length > 0 || zau.specialItems.length > 0) {
+    groups.push(zau);
+  }
 
   const zobOwnership = props.ownershipData.zob ?? {};
   const zob = buildLegendGroup(
@@ -766,7 +806,9 @@ const legendGroups = computed<LegendGroup[]>(() => {
     ),
     assignColors(zobOwnership, ZOB_COLORS),
   );
-  if (zob.items.length > 0) groups.push(zob);
+  if (zob.items.length > 0) {
+    groups.push(zob);
+  }
 
   const zmpOwnership = props.ownershipData.zmp ?? {};
   const zmp = buildLegendGroup(
@@ -777,7 +819,9 @@ const legendGroups = computed<LegendGroup[]>(() => {
     ),
     assignColors(zmpOwnership, ZMP_COLORS),
   );
-  if (zmp.items.length > 0) groups.push(zmp);
+  if (zmp.items.length > 0) {
+    groups.push(zmp);
+  }
 
   const zidOwnership = props.ownershipData.zid ?? {};
   const zid = buildLegendGroup(
@@ -788,7 +832,9 @@ const legendGroups = computed<LegendGroup[]>(() => {
     ),
     assignColors(zidOwnership, ZID_COLORS),
   );
-  if (zid.items.length > 0) groups.push(zid);
+  if (zid.items.length > 0) {
+    groups.push(zid);
+  }
 
   const zkcOwnership = props.ownershipData.zkc ?? {};
   const zkc = buildLegendGroup(
@@ -799,7 +845,9 @@ const legendGroups = computed<LegendGroup[]>(() => {
     ),
     assignColors(zkcOwnership, ZKC_COLORS),
   );
-  if (zkc.items.length > 0) groups.push(zkc);
+  if (zkc.items.length > 0) {
+    groups.push(zkc);
+  }
 
   return groups;
 });
@@ -812,9 +860,11 @@ const sliceRows = (
     ownerB: Owner,
     colorA: string,
     colorB: string,
-  ) => SpecialLegendRow[],
-): SpecialLegendRow[] | null => {
-  if (!a || !b) return null;
+  ) => Array<SpecialLegendRow>,
+): Array<SpecialLegendRow> | null => {
+  if (!a || !b) {
+    return null;
+  }
   const ownerA = getOwner(a);
   const ownerB = getOwner(b);
   const colorA = a.properties.ownerColor;
@@ -825,20 +875,22 @@ const sliceRows = (
   return build(ownerA, ownerB, colorA, colorB);
 };
 
-const specialLegendItems = computed<SpecialLegendItem[]>(() => {
+const specialLegendItems = computed<Array<SpecialLegendItem>>(() => {
   const zau = zauColored.value;
-  if (!zau) return [];
+  if (!zau) {
+    return [];
+  }
   const high = zau.high.features;
   const low = zau.low.features;
-  const byName = (features: any[], name: string) =>
-    features.find((f: any) => f.properties.name === name);
-  const items: SpecialLegendItem[] = [];
+  const items: Array<SpecialLegendItem> = [];
   const push = (
     key: string,
     title: string,
-    rows: SpecialLegendRow[] | null,
+    rows: Array<SpecialLegendRow> | null,
   ) => {
-    if (rows && rows.length > 0) items.push({ key, title, rows });
+    if (rows && rows.length > 0) {
+      items.push({ key, title, rows });
+    }
   };
 
   if (activeLevel.value === 'high') {
@@ -929,10 +981,12 @@ const activeZkc = computed(() => zkcColored.value?.[activeLevel.value] ?? null);
 
 const pmmBorder = computed<any>(() => geojson.value?.borders.PMM ?? null);
 
-const activeSpecialLabels = computed<SpecialLabel[]>(() => {
-  const labels: SpecialLabel[] = [];
+const activeSpecialLabels = computed<Array<SpecialLabel>>(() => {
+  const labels: Array<SpecialLabel> = [];
   const special = specialSectors.value;
-  if (!special) return labels;
+  if (!special) {
+    return labels;
+  }
 
   const push = (key: string, coords: [number, number], html: string) => {
     labels.push({ key, lat: coords[0], lng: coords[1], html });
@@ -940,23 +994,23 @@ const activeSpecialLabels = computed<SpecialLabel[]>(() => {
 
   if (activeLevel.value === 'high') {
     if (special.iow) {
-      push('iow', staticCorridorCoords.iowCorridor!, special.iow.text);
+      push('iow', staticCorridorCoords.iowCorridor, special.iow.text);
     }
     if (special.bvt) {
-      push('bvt', staticCorridorCoords.bvtCorridor!, special.bvt.text);
+      push('bvt', staticCorridorCoords.bvtCorridor, special.bvt.text);
     }
     if (special.showPmmKubbsSplit && special.pmmKubbs) {
-      push('pmm', staticCorridorCoords.pmmKubbs!, special.pmmKubbs.pmmText);
+      push('pmm', staticCorridorCoords.pmmKubbs, special.pmmKubbs.pmmText);
     }
     if (special.bdf) {
-      push('bdf', staticCorridorCoords.bdfSplit!, special.bdf.text);
+      push('bdf', staticCorridorCoords.bdfSplit, special.bdf.text);
     }
   } else {
     if (special.eon) {
-      push('eon', staticCorridorCoords.eonLow!, special.eon.text);
+      push('eon', staticCorridorCoords.eonLow, special.eon.text);
     }
     if (special.showPmmKubbsSplit && special.pmmKubbs) {
-      push('pmm', staticCorridorCoords.pmmKubbs!, special.pmmKubbs.kubbsText);
+      push('pmm', staticCorridorCoords.pmmKubbs, special.pmmKubbs.kubbsText);
     }
   }
 

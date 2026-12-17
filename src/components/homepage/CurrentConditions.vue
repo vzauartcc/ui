@@ -22,9 +22,9 @@ interface IAirportData {
 }
 
 const loading = ref(true);
-const conditions = ref([] as IAirportData[]);
+const conditions = ref([] as Array<IAirportData>);
 
-const runwayData = ref<IRunwayData[]>([
+const runwayData = ref<Array<IRunwayData>>([
   {
     icao: 'KORD',
     fullName: "Chicago O'Hare Int'l",
@@ -42,7 +42,7 @@ const runwayData = ref<IRunwayData[]>([
         SW: '22L',
       },
     },
-    getLanding: function (speed: number, dir: number) {
+    getLanding(speed: number, dir: number) {
       if (speed <= 9) {
         return this.configs.landing.W;
       } else if (
@@ -63,7 +63,7 @@ const runwayData = ref<IRunwayData[]>([
         return this.configs.landing.W;
       }
     },
-    getDeparting: function (speed: number, dir: number) {
+    getDeparting(speed: number, dir: number) {
       if (speed <= 9) {
         return this.configs.departing.W;
       } else if (
@@ -102,7 +102,7 @@ const runwayData = ref<IRunwayData[]>([
         SW: '22L/22R',
       },
     },
-    getLanding: function (speed: number, dir: number) {
+    getLanding(speed: number, dir: number) {
       if (speed <= 9 || (dir >= 280 && dir <= 360 && speed >= 10)) {
         return this.configs.landing.NW;
       } else if (dir >= 10 && dir <= 100 && speed >= 10) {
@@ -115,7 +115,7 @@ const runwayData = ref<IRunwayData[]>([
         return this.configs.landing.NW;
       }
     },
-    getDeparting: function (speed: number, dir: number) {
+    getDeparting(speed: number, dir: number) {
       if (speed <= 9 || (dir >= 280 && dir <= 360 && speed >= 10)) {
         return this.configs.departing.NW;
       } else if (dir >= 10 && dir <= 100 && speed >= 10) {
@@ -152,7 +152,7 @@ const runwayData = ref<IRunwayData[]>([
         NE2: '7R/7L',
       },
     },
-    getLanding: function (speed: number, dir: number, hour: number) {
+    getLanding(speed: number, dir: number, hour: number) {
       if (hour >= 4 && hour <= 12) {
         return this.configs.landing.NA; // Night Noise Abatement
       } else if (speed <= 5) {
@@ -169,7 +169,7 @@ const runwayData = ref<IRunwayData[]>([
         return this.configs.landing.W;
       }
     },
-    getDeparting: function (speed: number, dir: number, hour: number) {
+    getDeparting(speed: number, dir: number, hour: number) {
       if (hour >= 4 && hour <= 12) {
         return this.configs.departing.S; // Night Noise Abatement
       } else if (speed <= 5) {
@@ -202,9 +202,10 @@ const runwayData = ref<IRunwayData[]>([
         NE: '7/1',
       },
     },
-    getLanding: function (speed: number, dir: number) {
-      if (speed <= 6) return this.configs.landing.SE;
-      else {
+    getLanding(speed: number, dir: number) {
+      if (speed <= 6) {
+        return this.configs.landing.SE;
+      } else {
         if (dir >= 0 && dir < 130) {
           return this.configs.landing.NE;
         } else if (dir >= 130 && dir < 310) {
@@ -214,9 +215,10 @@ const runwayData = ref<IRunwayData[]>([
         }
       }
     },
-    getDeparting: function (speed: number, dir: number) {
-      if (speed <= 6) return this.configs.departing.SE;
-      else {
+    getDeparting(speed: number, dir: number) {
+      if (speed <= 6) {
+        return this.configs.departing.SE;
+      } else {
         if (dir >= 0 && dir < 130) {
           return this.configs.departing.NE;
         } else if (dir >= 130 && dir < 310) {
@@ -240,18 +242,26 @@ const runwayData = ref<IRunwayData[]>([
         SW: '27',
       },
     },
-    getLanding: function (speed: number, dir: number) {
-      if (speed <= 6) return this.configs.landing.NE;
-      else {
-        if (dir >= 130 && dir < 310) return this.configs.landing.SW;
-        else return this.configs.landing.NE;
+    getLanding(speed: number, dir: number) {
+      if (speed <= 6) {
+        return this.configs.landing.NE;
+      } else {
+        if (dir >= 130 && dir < 310) {
+          return this.configs.landing.SW;
+        } else {
+          return this.configs.landing.NE;
+        }
       }
     },
-    getDeparting: function (speed: number, dir: number) {
-      if (speed <= 6) return this.configs.departing.NE;
-      else {
-        if (dir >= 130 && dir < 310) return this.configs.departing.SW;
-        else return this.configs.departing.NE;
+    getDeparting(speed: number, dir: number) {
+      if (speed <= 6) {
+        return this.configs.departing.NE;
+      } else {
+        if (dir >= 130 && dir < 310) {
+          return this.configs.departing.SW;
+        } else {
+          return this.configs.departing.NE;
+        }
       }
     },
   },
@@ -266,12 +276,12 @@ onMounted(async () => {
   results.forEach((result, idx) => {
     if (result.status === 'fulfilled') {
       const val = result.value;
-      if (val.metar && val.metar.station) {
-        const data = runwayData.value.find(
-          (f) => f.icao === val.metar!.station,
-        );
+      const metar = val.metar;
+
+      if (metar && metar.station) {
+        const data = runwayData.value.find((f) => f.icao === metar.station);
         conditions.value.push({
-          Metar: val.metar,
+          Metar: metar,
           RunwayData: data,
         });
       } else {
@@ -286,7 +296,9 @@ onMounted(async () => {
 });
 
 const formatWind = (dir: number, speed: number, gust?: number) => {
-  if (speed < 4) return 'Calm';
+  if (speed < 4) {
+    return 'Calm';
+  }
   const paddedWind = `0${dir}`.slice(-3);
   return `${paddedWind}@${speed}${gust ? `G${gust}` : ''}`;
 };

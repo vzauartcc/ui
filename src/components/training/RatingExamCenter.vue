@@ -42,14 +42,14 @@ interface GenericFilter {
   value: string | number;
 }
 
-const ratingExams = ref<IRatingExam[] | null>(null);
+const ratingExams = ref<Array<IRatingExam> | null>(null);
 
-const ratingExamAttempts = ref<IRatingExamAttempt[] | null>(null);
+const ratingExamAttempts = ref<Array<IRatingExamAttempt> | null>(null);
 const archiveLoading = ref(true);
 const totalSessions = ref(0);
 
-const ratingExamFilterOptions = ref<GenericFilter[]>([]);
-const studentFilter = ref<GenericFilter[]>([]);
+const ratingExamFilterOptions = ref<Array<GenericFilter>>([]);
+const studentFilter = ref<Array<GenericFilter>>([]);
 
 interface ExamFilters {
   ratingExam: DataTableFilterMetaData;
@@ -64,7 +64,7 @@ const filters = ref<ExamFilters>({
 
 const lazyParams = ref({ page: 1, rows: 10, filters: filters.value });
 
-const studentList = ref<IFeedbackController[]>([]);
+const studentList = ref<Array<IFeedbackController>>([]);
 
 onMounted(async () => {
   if (user.value?.isTrainingStaff) {
@@ -77,8 +77,8 @@ onMounted(async () => {
           user.value?.isInstructorAssistant ||
           e.isActive,
       );
-    } catch (e) {
-      console.error('error getting rating exams', e);
+    } catch (error) {
+      console.error('error getting rating exams', error);
     }
   }
 
@@ -86,8 +86,8 @@ onMounted(async () => {
     const data = await feedbackService.getControllerList();
 
     studentList.value = data;
-  } catch (e) {
-    console.error('error getting student list', e);
+  } catch (error) {
+    console.error('error getting student list', error);
   }
 
   loadLazyArchive();
@@ -107,13 +107,19 @@ const loadLazyArchive = async () => {
         lazyParams.value.filters.studentCid.value || 0,
       );
     } else {
+      const currentUser = user.value;
+
+      if (!currentUser) {
+        return;
+      }
+
       const tmp = await ratingExamService.getOwnRatingExamAttempts(
-        user.value!.cid,
+        currentUser.cid,
       );
       data = {
         attempts: tmp,
         amount: tmp.length,
-        students: [user.value!],
+        students: [currentUser],
       };
     }
 
@@ -128,8 +134,8 @@ const loadLazyArchive = async () => {
       name: a.ratingExam?.name || '',
       value: a.ratingExamId,
     }));
-  } catch (e) {
-    console.error('error getting rating exam attempts', e);
+  } catch (error) {
+    console.error('error getting rating exam attempts', error);
   } finally {
     archiveLoading.value = false;
   }

@@ -20,7 +20,7 @@ import { computed, onMounted, ref } from 'vue';
 
 const props = defineProps<{
   config: IBotConfig;
-  allChannels: IDiscordChannel[];
+  allChannels: Array<IDiscordChannel>;
 }>();
 const emit = defineEmits(['update:config']);
 
@@ -33,14 +33,16 @@ const localConfig = computed({
   },
 });
 
-const channelMessages = ref<Map<string, IDiscordMessage[]>>(new Map());
+const channelMessages = ref<Map<string, Array<IDiscordMessage>>>(new Map());
 const messageContent = ref<Map<string, IDiscordMessage>>(new Map());
 
 onMounted(() => {
-  Object.keys(localConfig.value.cleanupChannels).forEach((channelId) => {
-    getMessageContent(channelId, localConfig.value.cleanupChannels[channelId]!);
+  for (const [channelId, messageId] of Object.entries(
+    localConfig.value.cleanupChannels,
+  )) {
+    getMessageContent(channelId, messageId);
     getChannelMessages(channelId);
-  });
+  }
 });
 
 const getMessageContent = async (channelId: string, messageId: string) => {
@@ -48,13 +50,13 @@ const getMessageContent = async (channelId: string, messageId: string) => {
     const data = await discordService.getMessageContent(channelId, messageId);
 
     messageContent.value.set(messageId, data);
-  } catch (e) {
+  } catch (error) {
     console.error(
       'error getting message content for',
       messageId,
       'in',
       channelId,
-      e,
+      error,
     );
   }
 };
@@ -94,8 +96,9 @@ const saveCleanupChannel = () => {
   if (
     editCleanupChannelData.value.channelId === '' ||
     editCleanupChannelData.value.messageId === ''
-  )
+  ) {
     return;
+  }
 
   const updatedObj = { ...localConfig.value };
   updatedObj.cleanupChannels[editCleanupChannelData.value.channelId] =
@@ -103,11 +106,12 @@ const saveCleanupChannel = () => {
 
   localConfig.value = updatedObj;
 
+  const messages =
+    channelMessages.value.get(editCleanupChannelData.value.channelId) ?? [];
+
   messageContent.value.set(
     editCleanupChannelData.value.messageId,
-    channelMessages.value
-      .get(editCleanupChannelData.value.channelId)!
-      .find((m) => m.id === editCleanupChannelData.value.messageId) ?? {
+    messages.find((m) => m.id === editCleanupChannelData.value.messageId) ?? {
       id: '',
       content: '',
     },
@@ -128,8 +132,8 @@ const getChannelMessages = async (id: string) => {
     const data = await discordService.getChannelMessages(id);
 
     channelMessages.value.set(id, data);
-  } catch (e) {
-    console.error('error getting messages for channel', id, e);
+  } catch (error) {
+    console.error('error getting messages for channel', id, error);
   } finally {
     fetchingChannelMessages.value = false;
   }

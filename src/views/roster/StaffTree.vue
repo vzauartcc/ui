@@ -7,18 +7,17 @@ import type {
 import { compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import Card from 'primevue/card';
-import OrganizationChart, {
-  type OrganizationChartNode,
-} from 'primevue/organizationchart';
+import OrganizationChart from 'primevue/organizationchart';
+import type { OrganizationChartNode } from 'primevue/organizationchart';
 import ProgressSpinner from 'primevue/progressspinner';
 import Tree from 'primevue/tree';
 import { onMounted, ref } from 'vue';
 
 useTitle('Staff');
 
-const seniorStaff = ref<OrganizationChartNode[] | null>(null);
-const staff = ref<OrganizationChartNode[] | null>(null);
-const trainingStaff = ref<OrganizationChartNode[] | null>(null);
+const seniorStaff = ref<Array<OrganizationChartNode> | null>(null);
+const staff = ref<Array<OrganizationChartNode> | null>(null);
+const trainingStaff = ref<Array<OrganizationChartNode> | null>(null);
 
 const juniorEmailMap: Record<string, string> = {
   ec: 'events@zauartcc.org',
@@ -38,11 +37,11 @@ const getNodeEmail = (node: OrganizationChartNode): string => {
 };
 
 const buildHierarchyByClass = (
-  data: IStaffPosition[],
+  data: Array<IStaffPosition>,
   targetClass: string,
-): OrganizationChartNode[] => {
+): Array<OrganizationChartNode> => {
   const map = new Map<string, OrganizationChartNode>();
-  const roots: OrganizationChartNode[] = [];
+  const roots: Array<OrganizationChartNode> = [];
 
   // 1. Map all items into their new structure
   data
@@ -93,12 +92,13 @@ const buildHierarchyByClass = (
   for (const item of map.values()) {
     const parentId = item._reportsTo;
 
-    if (!parentId || !map.has(parentId)) {
+    const parent = parentId ? map.get(parentId) : undefined;
+
+    if (!parent) {
       // Top level node, has no parents
       roots.push(item);
     } else {
       // Child node -> grab the parent reference and push to its children
-      const parent = map.get(parentId)!;
       if (!parent.children) {
         parent.children = [];
       }
@@ -121,8 +121,8 @@ onMounted(async () => {
       Object.values(data),
       'training',
     );
-  } catch (e) {
-    console.error('error getting staff', e);
+  } catch (error) {
+    console.error('error getting staff', error);
   }
 });
 </script>
