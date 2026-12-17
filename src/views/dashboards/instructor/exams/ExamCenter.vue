@@ -11,12 +11,8 @@ import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
 import { FilterMatchMode } from '@primevue/core/api';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
@@ -46,19 +42,19 @@ interface GenericFilter {
 
 const userStore = useUserStore();
 
-const exams = ref<IExamListItem[] | null>(null);
-const examAttempts = ref<IExamAttempt[] | null>(null);
+const exams = ref<Array<IExamListItem> | null>(null);
+const examAttempts = ref<Array<IExamAttempt> | null>(null);
 const archiveLoading = ref(true);
 const totalSessions = ref(0);
 
-const examFilterOptions = ref<GenericFilter[]>([]);
-const statusFilterOptions = ref<GenericFilter[]>([
+const examFilterOptions = ref<Array<GenericFilter>>([]);
+const statusFilterOptions = ref<Array<GenericFilter>>([
   { name: 'Not Started', value: 'not_started' },
   { name: 'In Progress', value: 'in_progress' },
   { name: 'Completed', value: 'completed' },
   { name: 'Expired', value: 'timed_out' },
 ]);
-const studentFilter = ref<GenericFilter[]>([]);
+const studentFilter = ref<Array<GenericFilter>>([]);
 
 interface ExamFilters {
   exam: DataTableFilterMetaData;
@@ -74,7 +70,7 @@ const filters = ref<ExamFilters>({
 
 const lazyParams = ref({ page: 1, rows: 10, filters: filters.value });
 
-const studentList = ref<IFeedbackController[]>([]);
+const studentList = ref<Array<IFeedbackController>>([]);
 onMounted(async () => {
   loadLazyArchive();
 
@@ -88,16 +84,16 @@ onMounted(async () => {
         name: e.title,
         value: e._id,
       }));
-  } catch (e) {
-    console.error('error getting exams', e);
+  } catch (error) {
+    console.error('error getting exams', error);
   }
 
   try {
     const data = await feedbackService.getControllerList();
 
     studentList.value = data;
-  } catch (e) {
-    console.error('error getting student list', e);
+  } catch (error) {
+    console.error('error getting student list', error);
   }
 });
 
@@ -119,8 +115,8 @@ const loadLazyArchive = async () => {
       name: compileUsersName(s),
       value: s.cid,
     }));
-  } catch (e) {
-    console.error('error getting exam attempts', e);
+  } catch (error) {
+    console.error('error getting exam attempts', error);
   } finally {
     archiveLoading.value = false;
   }
@@ -159,7 +155,7 @@ const getRowColor = (data: IExamAttempt) => {
 
 const assignVisible = ref(false);
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.student) {
     errors.student = [{ message: 'Student is required' }];
@@ -176,7 +172,9 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const assignExam = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 
@@ -208,7 +206,9 @@ const { isSubmitting: isAssigning, execute: executeAssign } = useAsyncSubmit();
 const { isSubmitting: isDeleting, execute: executeDelete } = useAsyncSubmit();
 
 const deleteExamAttempt = async () => {
-  if (!deleteAttempt.value) return;
+  if (!deleteAttempt.value) {
+    return;
+  }
   const attempt = deleteAttempt.value;
 
   await executeDelete(async () => {

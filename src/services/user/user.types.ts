@@ -8,12 +8,12 @@ export interface IUser {
   vis: boolean;
   member: boolean;
   discord?: string;
-  roleCodes: string[];
-  history: {
+  roleCodes: Array<string>;
+  history: Array<{
     start: string; // ISO date
     end: string; // ISO date
     reason: string;
-  }[];
+  }>;
   joinDate: string; // ISO date
 
   // Virtuals
@@ -30,7 +30,7 @@ export interface IUser {
   ratingShort: string;
   ratingLong: string;
 
-  roles: IRole[];
+  roles: Array<IRole>;
 }
 
 export interface IRole {
@@ -78,14 +78,14 @@ interface IActivityRequirements {
 }
 
 export interface IUserSessionsResponse {
-  sessions: IUserSession[];
+  sessions: Array<IUserSession>;
   training: [];
   period: IActivityPeriod;
   requirements: IActivityRequirements;
 }
 
 export interface AllUsersResponse {
-  home: IUser[];
-  visiting: IUser[];
-  removed: IUser[];
+  home: Array<IUser>;
+  visiting: Array<IUser>;
+  removed: Array<IUser>;
 }

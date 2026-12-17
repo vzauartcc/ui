@@ -11,13 +11,8 @@ import Badge from 'primevue/badge';
 import Menu from 'primevue/menu';
 import Menubar from 'primevue/menubar';
 import Popover from 'primevue/popover';
-import {
-  computed,
-  onMounted,
-  ref,
-  useTemplateRef,
-  type ComponentPublicInstance,
-} from 'vue';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import { useRoute } from 'vue-router';
 
 const s3Url = getS3Url();
@@ -153,14 +148,18 @@ const toggleTheme = () => {
 };
 
 const showNotifications = (event: MouseEvent) => {
-  if (!notificationPopover.value) return;
+  if (!notificationPopover.value) {
+    return;
+  }
 
   notificationPopover.value.toggle(event);
 };
 
 const getNotifications = async () => {
   try {
-    if (!isLoggedIn.value) return;
+    if (!isLoggedIn.value) {
+      return;
+    }
 
     const data = await notificationService.getNotifications();
 
@@ -168,8 +167,8 @@ const getNotifications = async () => {
     const unread = data.notif.filter((n) => n.read === false);
 
     notifications.value = { ...data, notif: [...unread, ...read] };
-  } catch (e) {
-    console.error('error getting notifications', e);
+  } catch (error) {
+    console.error('error getting notifications', error);
   }
 };
 

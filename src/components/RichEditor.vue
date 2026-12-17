@@ -29,7 +29,9 @@ const editor = useEditor({
 watch(
   () => props.content,
   (newVal) => {
-    if (editor.value?.getHTML() === newVal) return;
+    if (editor.value?.getHTML() === newVal) {
+      return;
+    }
 
     editor.value?.commands.setContent(newVal);
   },

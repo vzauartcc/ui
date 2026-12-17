@@ -2,8 +2,8 @@
 import {
   sessionLocation,
   sessionProgress,
-  type ITrainingSession,
 } from '@/services/training/training.types';
+import type { ITrainingSession } from '@/services/training/training.types';
 import { useUserStore } from '@/stores/user';
 import { dateAsMMDDHHMM } from '@/utils/date';
 import { compileUsersName } from '@/utils/text';

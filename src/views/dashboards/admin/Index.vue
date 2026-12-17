@@ -98,8 +98,8 @@ onMounted(async () => {
         },
       ],
     };
-  } catch (e) {
-    console.error('error getting stats', e);
+  } catch (error) {
+    console.error('error getting stats', error);
   }
 });
 </script>

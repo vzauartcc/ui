@@ -14,8 +14,8 @@ import { onMounted, ref } from 'vue';
 
 const props = defineProps<{
   event: IEvent;
-  positions: IPosition[];
-  signups: ISignup[];
+  positions: Array<IPosition>;
+  signups: Array<ISignup>;
   cid: number;
 }>();
 const emit = defineEmits(['signedUp']);
@@ -25,8 +25,8 @@ const { isSubmitting, execute } = useAsyncSubmit();
 // const props = defineProps(['event', 'positions', 'signups', 'cid']);
 const visible = defineModel<boolean>('visible');
 
-const availablePositions = ref<string[]>([]);
-const selectedPositions = ref<string[]>([]);
+const availablePositions = ref<Array<string>>([]);
+const selectedPositions = ref<Array<string>>([]);
 
 onMounted(() => {
   const temp = ['Any position'];

@@ -7,10 +7,10 @@ import type {
 } from './exam.types';
 
 export const examService = {
-  getExams(): Promise<IExamListItem[]> {
+  getExams(): Promise<Array<IExamListItem>> {
     return zauApi.get('exam/').json();
   },
-  getOwnExams(cid: number): Promise<IExamAttempt[]> {
+  getOwnExams(cid: number): Promise<Array<IExamAttempt>> {
     return zauApi.get(`exam/attempt/by-user/${cid}`).json();
   },
   getExamAttempts(
@@ -32,15 +32,15 @@ export const examService = {
   saveAnswer(
     attemptId: string,
     questionId: string,
-    answers: string[],
+    answers: Array<string>,
     timeSpent: number,
   ): Promise<{ message: string }> {
     return zauApi
       .patch(`exam/attempt/${attemptId}`, {
         json: {
-          questionId: questionId,
+          questionId,
           selectedOptions: answers.filter((a) => a.trim() !== ''),
-          timeSpent: timeSpent,
+          timeSpent,
         },
       })
       .json();

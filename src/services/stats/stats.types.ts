@@ -11,7 +11,7 @@ export interface IControllerActivity extends IController {
 }
 
 export interface IActivityResponse {
-  activity: IControllerActivity[];
+  activity: Array<IControllerActivity>;
   activityPeriod: number;
   activityYear: number;
   activityStart: string; // ISO Date
@@ -29,13 +29,13 @@ export interface IActivityResponse {
 export interface IAdminStatsResponse {
   totalTime: number;
   totalSessions: number;
-  feedback: IMonthlyCount[];
-  hours: IMonthlyCount[];
+  feedback: Array<IMonthlyCount>;
+  hours: Array<IMonthlyCount>;
   counts: IUserCount;
 }
 
 export interface IInsStatsResponse {
-  sessions: ISessionMonthlyCount[];
+  sessions: Array<ISessionMonthlyCount>;
 }
 
 interface ISessionMonthlyCount extends IMonthlyCount {
@@ -52,9 +52,9 @@ interface IMonthlyCount {
 interface IUserCount {
   home: number;
   vis: number;
-  byRating: {
+  byRating: Array<{
     _id: number;
     count: number;
     rating: string;
-  }[];
+  }>;
 }

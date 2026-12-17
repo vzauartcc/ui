@@ -29,7 +29,7 @@ const lazyParams = ref({ page: 1, limit: 10 });
 const archiveLoading = ref(true);
 const totalSessions = ref(0);
 
-const openSessions = ref<ITrainingSession[]>([]);
+const openSessions = ref<Array<ITrainingSession>>([]);
 
 const visible = ref(false);
 
@@ -40,8 +40,8 @@ onMounted(async () => {
     const data = await trainingService.getOpenSessions();
 
     openSessions.value = data;
-  } catch (e) {
-    console.error('error getting open sessions', e);
+  } catch (error) {
+    console.error('error getting open sessions', error);
   }
 });
 
@@ -56,8 +56,8 @@ const loadLazyArchive = async () => {
 
     sessionData.value = data;
     totalSessions.value = data.count;
-  } catch (e) {
-    console.error('error getting training sessions', e);
+  } catch (error) {
+    console.error('error getting training sessions', error);
   } finally {
     archiveLoading.value = false;
   }
@@ -84,7 +84,9 @@ const closeDelete = () => {
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const confirmDelete = async () => {
-  if (!deleteSession.value) return;
+  if (!deleteSession.value) {
+    return;
+  }
   const sessionId = deleteSession.value._id;
 
   await execute(async () => {

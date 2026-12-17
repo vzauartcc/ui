@@ -5,12 +5,8 @@ import { dateAsMMDDHHMM, utcToLocal } from '@/utils/date';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Checkbox from 'primevue/checkbox';
@@ -52,13 +48,13 @@ onMounted(async () => {
     staffingRequest.value = data;
     initialValues.value = data;
     initialValues.value.date = utcToLocal(data.date).toString();
-  } catch (e) {
-    console.error('error getting staffing request', e);
+  } catch (error) {
+    console.error('error getting staffing request', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.vaName) {
     errors.vaName = [{ message: 'VA Name is required' }];
@@ -81,7 +77,9 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const onSubmit = async (event: FormSubmitEvent) => {
-  if (!event.valid || !staffingRequest.value) return;
+  if (!event.valid || !staffingRequest.value) {
+    return;
+  }
 
   const { values } = event;
 

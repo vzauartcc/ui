@@ -16,8 +16,8 @@ onMounted(async () => {
     const data = await splitService.getOwnership();
 
     ownershipData.value = data;
-  } catch (e) {
-    console.error('error getting split data', e);
+  } catch (error) {
+    console.error('error getting split data', error);
   }
 });
 </script>

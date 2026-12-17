@@ -9,23 +9,23 @@ export interface IController {
   oi: string;
   member: boolean;
   vis: boolean;
-  certCodes: string[];
-  roleCodes: string[];
+  certCodes: Array<string>;
+  roleCodes: Array<string>;
   avatar: string;
   joinDate: string; // ISO date
   email?: string;
-  history?: {
+  history?: Array<{
     start: string; // ISO date
     end: string; // ISO date
     reason: string;
-  }[];
+  }>;
 
   // Virtuals
   name: string;
   ratingShort: string;
   ratingLong: string;
-  roles: IRole[];
-  certifications: ICertification[];
+  roles: Array<IRole>;
+  certifications: Array<ICertification>;
 }
 
 export interface IRole {
@@ -38,12 +38,12 @@ export interface IRole {
 
 export interface ICertification extends IRole {
   facility: string;
-  rolledInto: string[];
+  rolledInto: Array<string>;
 }
 
 export interface IControllersResponse {
-  home: IController[];
-  visiting: IController[];
+  home: Array<IController>;
+  visiting: Array<IController>;
 }
 
 export interface IStaff {
@@ -67,7 +67,7 @@ export interface IStaffPosition {
   name: string;
   description: string;
   code: string;
-  users: IFeedbackController[];
+  users: Array<IFeedbackController>;
   reportsTo: string;
   class: string;
 }
@@ -75,7 +75,7 @@ export interface IStaffPosition {
 export interface IControllerStats {
   sessionCount: number;
   sessionAvg: number;
-  activity: IControllerActivity[];
+  activity: Array<IControllerActivity>;
 }
 
 interface IControllerActivity {
@@ -92,7 +92,7 @@ interface IControllerActivity {
 
 export interface IActionLogResponse {
   amount: number;
-  dossier: IDossier[];
+  dossier: Array<IDossier>;
 }
 
 export interface IDossier {
@@ -141,11 +141,11 @@ export interface IVisitorApplication {
     cid: number;
     fname: string;
     lname: string;
-    history: {
+    history: Array<{
       start: string; // ISO date
       end: string; // ISO date
       reason: string;
-    }[];
+    }>;
   };
 }
 

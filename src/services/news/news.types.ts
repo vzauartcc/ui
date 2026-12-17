@@ -12,5 +12,5 @@ export interface INewsArticle {
 
 export interface INewsResponse {
   amount: number;
-  news: INewsArticle[];
+  news: Array<INewsArticle>;
 }

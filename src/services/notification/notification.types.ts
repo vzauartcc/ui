@@ -11,5 +11,5 @@ export interface INotification {
 export interface INotificationResponse {
   unread: number;
   amount: number;
-  notif: INotification[];
+  notif: Array<INotification>;
 }

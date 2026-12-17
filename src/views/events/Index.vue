@@ -10,7 +10,8 @@ import { storeToRefs } from 'pinia';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
+import DataTable from 'primevue/datatable';
+import type { DataTablePageEvent } from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
 
@@ -18,8 +19,8 @@ const s3Url = getS3Url();
 
 useTitle('Events');
 
-const events = ref<IEvent[] | null>(null);
-const archive = ref<IEvent[] | null>(null);
+const events = ref<Array<IEvent> | null>(null);
+const archive = ref<Array<IEvent> | null>(null);
 const totalEvents = ref(0);
 const archiveLoading = ref(true);
 const lazyParams = ref({ page: 1, limit: 10 });
@@ -32,8 +33,8 @@ onMounted(async () => {
     const data = await eventService.getEvents();
 
     events.value = data;
-  } catch (e) {
-    console.error('error getting events', e);
+  } catch (error) {
+    console.error('error getting events', error);
   }
 
   loadLazyArchive();
@@ -50,20 +51,24 @@ const loadLazyArchive = async () => {
 
     archive.value = data.events;
     totalEvents.value = data.amount;
-  } catch (e) {
-    console.error('error getting past events', e);
+  } catch (error) {
+    console.error('error getting past events', error);
   } finally {
     archiveLoading.value = false;
   }
 };
 
 const eventButtonLabel = (event: IEvent) => {
-  if (!isLoggedIn.value || !user.value?.isMember) return 'More Info';
+  if (!isLoggedIn.value || !user.value?.isMember) {
+    return 'More Info';
+  }
 
   const cid = user.value.cid;
   const signups = event.signups;
 
-  if (!Array.isArray(signups)) return 'More Info & Sign Up';
+  if (!Array.isArray(signups)) {
+    return 'More Info & Sign Up';
+  }
 
   const signedUp = signups.some((signup) => signup.cid === cid);
 

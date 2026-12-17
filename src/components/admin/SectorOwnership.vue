@@ -8,16 +8,18 @@ interface IPosition {
 }
 
 const props = defineProps<{
-  geojson: IGeojsonFeature[];
-  activePositions: IPosition[];
+  geojson: Array<IGeojsonFeature>;
+  activePositions: Array<IPosition>;
   ownership: Record<string, string>;
-  allPositions: IPosition[];
+  allPositions: Array<IPosition>;
 }>();
 
 const emit = defineEmits(['update:ownership']);
 
 const compilePosition = (data?: IPosition) => {
-  if (!data) return '';
+  if (!data) {
+    return '';
+  }
   return `${data.name} (${data.id})`;
 };
 

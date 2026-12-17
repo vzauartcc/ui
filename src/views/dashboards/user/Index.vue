@@ -40,8 +40,8 @@ onMounted(async () => {
         accumulator + calcLength(currentObject.timeStart, currentObject.timeEnd)
       );
     }, 0);
-  } catch (e) {
-    console.error('error getting controlling sessions', e);
+  } catch (error) {
+    console.error('error getting controlling sessions', error);
   }
 });
 
@@ -52,7 +52,9 @@ const calcLength = (startTime: string | Date, endTime: string | Date) => {
 };
 
 const calcRemaining = (isObs: boolean) => {
-  if (!sessionData.value) return 9999;
+  if (!sessionData.value) {
+    return 9999;
+  }
 
   let needed = sessionData.value.requirements.controller.seconds;
   if (isObs) {

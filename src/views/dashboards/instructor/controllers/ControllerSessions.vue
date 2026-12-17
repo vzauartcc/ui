@@ -30,7 +30,9 @@ onMounted(async () => {
 });
 
 const loadLazyArchive = async () => {
-  if (!cid) return;
+  if (!cid) {
+    return;
+  }
 
   archiveLoading.value = true;
 
@@ -45,8 +47,8 @@ const loadLazyArchive = async () => {
     totalSessions.value = data.count;
 
     useTitle(`${compileUsersName(data.controller)} - Sessions`);
-  } catch (e) {
-    console.error('error getting user training sessions', e);
+  } catch (error) {
+    console.error('error getting user training sessions', error);
   } finally {
     archiveLoading.value = false;
   }

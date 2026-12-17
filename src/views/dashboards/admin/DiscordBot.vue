@@ -23,14 +23,14 @@ import { computed, onMounted, ref } from 'vue';
 
 useTitle('Discord Bot Configuration');
 
-const allServers = ref<IServerList[] | null>(null);
+const allServers = ref<Array<IServerList> | null>(null);
 const configLoading = ref(false);
 const selectedServer = ref<string>('');
 
 const config = ref<IBotConfig | null>(null);
 const oldConfig = ref<IBotConfig | null>(null);
-const allChannels = ref<IDiscordChannel[]>([]);
-const allRoles = ref<IDiscordRole[]>([]);
+const allChannels = ref<Array<IDiscordChannel>>([]);
+const allRoles = ref<Array<IDiscordRole>>([]);
 
 const { isSubmitting, execute } = useAsyncSubmit();
 
@@ -39,13 +39,15 @@ onMounted(async () => {
     const data = await discordService.getServers();
 
     allServers.value = data;
-  } catch (e) {
-    console.error('error getting all servers', e);
+  } catch (error) {
+    console.error('error getting all servers', error);
   }
 });
 
 const loadBotConfig = async () => {
-  if (!selectedServer.value) return;
+  if (!selectedServer.value) {
+    return;
+  }
 
   allRoles.value = [];
   allChannels.value = [];
@@ -56,10 +58,10 @@ const loadBotConfig = async () => {
 
     const data = await discordService.getConfig(selectedServer.value);
 
-    config.value = JSON.parse(JSON.stringify(data));
-    oldConfig.value = JSON.parse(JSON.stringify(data));
-  } catch (e) {
-    console.error('error getting bot config', e);
+    config.value = structuredClone(data);
+    oldConfig.value = structuredClone(data);
+  } catch (error) {
+    console.error('error getting bot config', error);
   } finally {
     configLoading.value = false;
   }
@@ -68,27 +70,31 @@ const loadBotConfig = async () => {
     const data = await discordService.getServerChannels(selectedServer.value);
 
     allChannels.value = data;
-  } catch (e) {
-    console.error('error getting all channels', e);
+  } catch (error) {
+    console.error('error getting all channels', error);
   }
 
   try {
     const data = await discordService.getServerRoles(selectedServer.value);
 
     allRoles.value = data;
-  } catch (e) {
-    console.error('error getting all roles', e);
+  } catch (error) {
+    console.error('error getting all roles', error);
   }
 };
 
 const hasChanges = computed(() => {
-  if (!oldConfig.value || !config.value) return false;
+  if (!oldConfig.value || !config.value) {
+    return false;
+  }
 
   return JSON.stringify(oldConfig.value) !== JSON.stringify(config.value);
 });
 
 const saveConfig = async () => {
-  if (!config.value) return;
+  if (!config.value) {
+    return;
+  }
   const configToSave = config.value;
 
   await execute(async () => {
@@ -98,7 +104,7 @@ const saveConfig = async () => {
       'Config Saved!',
       'Discord configuration has been successfully saved!',
     );
-    oldConfig.value = JSON.parse(JSON.stringify(configToSave));
+    oldConfig.value = structuredClone(configToSave);
   });
 };
 </script>

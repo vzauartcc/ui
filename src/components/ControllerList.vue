@@ -21,7 +21,7 @@ import { ref } from 'vue';
 import { useRoute } from 'vue-router';
 import UserDetails from './admin/UserDetails.vue';
 
-const props = defineProps<{ controllers: IController[] }>();
+const props = defineProps<{ controllers: Array<IController> }>();
 const route = useRoute();
 
 const emit = defineEmits(['getControllers']);
@@ -65,7 +65,9 @@ const closeDelete = () => {
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const submitDelete = async () => {
-  if (!deleteData.value.confirmed) return;
+  if (!deleteData.value.confirmed) {
+    return;
+  }
   const controllerCid = deleteData.value.controller.cid;
   const reason = deleteData.value.reason;
   const controllerName = deleteData.value.controller.name;

@@ -5,12 +5,8 @@ import { useUserStore } from '@/stores/user';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import { storeToRefs } from 'pinia';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -29,7 +25,7 @@ const userStore = useUserStore();
 const { user, isLoggedIn } = storeToRefs(userStore);
 
 const loading = ref(true);
-const ineligible = ref([] as string[]);
+const ineligible = ref([] as Array<string>);
 const alreadyApplied = ref(false);
 
 const initialValues = ref({
@@ -80,15 +76,15 @@ onMounted(async () => {
         `added to a roster in the past 60 days (${data.status.visitingDays || 'Unknown'} days ago)`,
       );
     }
-  } catch (e) {
-    console.error('error getting visiting checks', e);
+  } catch (error) {
+    console.error('error getting visiting checks', error);
   } finally {
     loading.value = false;
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.facility || values.facility.trim() === '') {
     errors.facility = [{ message: 'Home Facility/FIR is required.' }];
@@ -105,7 +101,9 @@ const router = useRouter();
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const submitApplication = async (event: FormSubmitEvent) => {
-  if (!event.valid || !user.value) return;
+  if (!event.valid || !user.value) {
+    return;
+  }
 
   const { values } = event;
   const userEmail = user.value.email;

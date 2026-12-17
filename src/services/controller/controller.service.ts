@@ -25,19 +25,19 @@ export const controllerService = {
   getUserActivity(cid: string): Promise<IControllerStats> {
     return zauApi.get(`controller/stats/${cid}`).json();
   },
-  getTakenOperatingInitials(): Promise<string[]> {
+  getTakenOperatingInitials(): Promise<Array<string>> {
     return zauApi.get('controller/oi').json();
   },
-  getCertifications(): Promise<ICertification[]> {
+  getCertifications(): Promise<Array<ICertification>> {
     return zauApi.get('controller/certifications').json();
   },
-  getRoles(): Promise<IRole[]> {
+  getRoles(): Promise<Array<IRole>> {
     return zauApi.get('controller/role').json();
   },
   updateController(
     cid: number | string,
-    roleCodes: string[],
-    certCodes: string[],
+    roleCodes: Array<string>,
+    certCodes: Array<string>,
     oi: string,
   ) {
     return zauApi
@@ -45,7 +45,7 @@ export const controllerService = {
         json: {
           roles: roleCodes,
           certs: certCodes,
-          oi: oi,
+          oi,
         },
       })
       .json();
@@ -66,10 +66,10 @@ export const controllerService = {
       .get(`controller/log?page=${page}&limit=${limit}&action=${action}`)
       .json();
   },
-  getActionLogTypes(): Promise<string[]> {
+  getActionLogTypes(): Promise<Array<string>> {
     return zauApi.get('controller/log/types').json();
   },
-  getVisitApplications(): Promise<IVisitApplication[]> {
+  getVisitApplications(): Promise<Array<IVisitApplication>> {
     return zauApi.get('controller/visit').json();
   },
   acceptVisitApplication(id: string): Promise<{ message: string }> {
@@ -92,7 +92,7 @@ export const controllerService = {
       })
       .json();
   },
-  getAbsences(): Promise<ILeaveOfAbsence[]> {
+  getAbsences(): Promise<Array<ILeaveOfAbsence>> {
     return zauApi.get('controller/absence').json();
   },
   createAbsence(cid: number, endDate: Date, reason: string) {
@@ -100,7 +100,7 @@ export const controllerService = {
       .post('controller/absence', {
         json: {
           controller: cid,
-          reason: reason,
+          reason,
           expirationDate: endDate,
         },
       })

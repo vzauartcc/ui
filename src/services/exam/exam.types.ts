@@ -2,8 +2,8 @@ export interface IExamAttempt {
   _id: string;
   examId: string;
   student: number;
-  questionOrder: IQuestion[];
-  responses: IResponse[];
+  questionOrder: Array<IQuestion>;
+  responses: Array<IResponse>;
   attemptNumber: number;
   status: string;
   deleted: boolean;
@@ -35,7 +35,7 @@ export interface IExam {
   title: string;
   description: string;
   certCode: string;
-  questions: IQuestion[];
+  questions: Array<IQuestion>;
   isActive: boolean;
   createdBy: number;
   createdAt: string; // ISO Date
@@ -59,13 +59,13 @@ export interface IQuestion {
   _id: string;
   text: string;
   isActive: boolean;
-  options: { _id?: string; text: string; isCorrect: boolean }[];
+  options: Array<{ _id?: string; text: string; isCorrect: boolean }>;
   multiCorrect: boolean;
 }
 
 export interface IResponse {
   questionId: string;
-  selectedOptions: string[];
+  selectedOptions: Array<string>;
   timeSpent: number;
   isCorrect: boolean;
   question?: IQuestion;
@@ -73,11 +73,11 @@ export interface IResponse {
 
 export interface IExamAttemptsResponse {
   amount: number;
-  attempts: IExamAttempt[];
-  students: {
+  attempts: Array<IExamAttempt>;
+  students: Array<{
     _id: string;
     cid: number;
     fname: string;
     lname: string;
-  }[];
+  }>;
 }

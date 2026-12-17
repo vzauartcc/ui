@@ -9,12 +9,8 @@ import { compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastSuccess, toastWarning } from '@/utils/toast';
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import DatePicker from 'primevue/datepicker';
@@ -30,8 +26,8 @@ useTitle('Issue Solo Endorsement');
 const router = useRouter();
 const { isSubmitting, execute } = useAsyncSubmit();
 
-const controllers = ref<IFeedbackController[] | null>(null);
-const endorsements = ref<ICertification[] | null>(null);
+const controllers = ref<Array<IFeedbackController> | null>(null);
+const endorsements = ref<Array<ICertification> | null>(null);
 
 const availablePositions = ref(['MKE_APP', 'CHI_CTR']);
 
@@ -54,8 +50,8 @@ onMounted(async () => {
     const data = await feedbackService.getControllerList();
 
     controllers.value = data;
-  } catch (e) {
-    console.error('error getting controller list', e);
+  } catch (error) {
+    console.error('error getting controller list', error);
   }
 
   try {
@@ -64,13 +60,13 @@ onMounted(async () => {
     endorsements.value = data
       .filter((m) => m.class.includes('solo'))
       .sort((a, b) => a.order - b.order);
-  } catch (e) {
-    console.error('error getting endorsements', e);
+  } catch (error) {
+    console.error('error getting endorsements', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.controller) {
     errors.controller = [{ message: 'Student is required' }];
@@ -91,7 +87,9 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const saveForm = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 

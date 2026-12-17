@@ -18,7 +18,7 @@ export interface IRatingExam {
   updatedBy: number;
   certCode: string;
 
-  indicators: IRatingExamIndicator[];
+  indicators: Array<IRatingExamIndicator>;
 
   // Virtuals
   user?: IFeedbackController;
@@ -46,7 +46,7 @@ export interface IRatingExamAttempt {
   instructorCid: number;
   certCode: string;
 
-  indicators: IRatingExamAttemptIndicator[];
+  indicators: Array<IRatingExamAttemptIndicator>;
 
   theoryPassed: boolean;
   practicalPassed: boolean;
@@ -71,11 +71,11 @@ export interface IRatingExamAttempt {
 
 export interface IRatingExamAttemptsResponse {
   amount: number;
-  attempts: IRatingExamAttempt[];
-  students: {
+  attempts: Array<IRatingExamAttempt>;
+  students: Array<{
     _id: string;
     cid: number;
     fname: string;
     lname: string;
-  }[];
+  }>;
 }

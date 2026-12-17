@@ -27,7 +27,7 @@ const { isSubmitting: isDeleting, execute: executeDelete } = useAsyncSubmit();
 
 const props = withDefaults(
   defineProps<{
-    endorsements: ISoloEndorsement[];
+    endorsements: Array<ISoloEndorsement>;
     active?: boolean;
   }>(),
   { active: false },

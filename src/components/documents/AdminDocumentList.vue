@@ -17,7 +17,7 @@ import Select from 'primevue/select';
 import { ref } from 'vue';
 
 const props = defineProps<{
-  items: IDocument[] | IDownload[] | null;
+  items: Array<IDocument> | Array<IDownload> | null;
   type: 'document' | 'download';
 }>();
 

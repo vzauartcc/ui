@@ -12,7 +12,7 @@ const s3Url = getS3Url();
 
 const props = withDefaults(
   defineProps<{
-    documents: IDownload[] | IDocument[];
+    documents: Array<IDownload> | Array<IDocument>;
     isDownload?: boolean;
   }>(),
   { isDownload: false },

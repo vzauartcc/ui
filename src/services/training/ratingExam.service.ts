@@ -6,7 +6,7 @@ import type {
 } from './ratingExam.types';
 
 export const ratingExamService = {
-  getRatingExams(): Promise<IRatingExam[]> {
+  getRatingExams(): Promise<Array<IRatingExam>> {
     return zauApi.get('training/ratingExam/').json();
   },
   getRatingExam(id: string): Promise<IRatingExam> {
@@ -31,7 +31,7 @@ export const ratingExamService = {
       )
       .json();
   },
-  getOwnRatingExamAttempts(cid: number): Promise<IRatingExamAttempt[]> {
+  getOwnRatingExamAttempts(cid: number): Promise<Array<IRatingExamAttempt>> {
     return zauApi.get(`training/ratingExam/attempt/by-user/${cid}`).json();
   },
   getRatingExamAttempt(id: string): Promise<IRatingExamAttempt> {

@@ -32,7 +32,7 @@ onMounted(async () => {
 
   errorDescription.value =
     typeof rawDescription === 'string'
-      ? rawDescription.replace(/\+/g, ' ')
+      ? rawDescription.replaceAll('+', ' ')
       : '';
 
   if (errorCode.value) {

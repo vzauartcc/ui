@@ -6,15 +6,15 @@ import DataTable from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
 
-const pilots = ref<IOnlinePilot[] | null>(null);
+const pilots = ref<Array<IOnlinePilot> | null>(null);
 
 onMounted(async () => {
   try {
     const data = await onlineService.getPilots();
 
     pilots.value = data;
-  } catch (e) {
-    console.error('error getting online pilots', e);
+  } catch (error) {
+    console.error('error getting online pilots', error);
   }
 });
 </script>

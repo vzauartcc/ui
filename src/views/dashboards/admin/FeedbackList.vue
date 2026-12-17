@@ -10,7 +10,8 @@ import { Icon } from '@iconify/vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
+import DataTable from 'primevue/datatable';
+import type { DataTablePageEvent } from 'primevue/datatable';
 import Dialog from 'primevue/dialog';
 import Divider from 'primevue/divider';
 import Fieldset from 'primevue/fieldset';
@@ -31,9 +32,9 @@ const getRatingText = (rating: number) => {
   return `${ratings[rating - 1]}`;
 };
 
-const unapprovedFeedback = ref<IFeedback[] | null>(null);
+const unapprovedFeedback = ref<Array<IFeedback> | null>(null);
 
-const feedbackItems = ref<IFeedback[] | null>(null);
+const feedbackItems = ref<Array<IFeedback> | null>(null);
 const lazyParams = ref({ page: 1, limit: 10 });
 const archiveLoading = ref(true);
 const totalItems = ref(0);
@@ -65,8 +66,8 @@ const loadLazyArchive = async () => {
 
     feedbackItems.value = data.feedback;
     totalItems.value = data.amount;
-  } catch (e) {
-    console.error('error getting feedback', e);
+  } catch (error) {
+    console.error('error getting feedback', error);
   } finally {
     archiveLoading.value = false;
   }
@@ -84,8 +85,8 @@ const getUnapprovedFeedback = async () => {
     const data = await feedbackService.getUnapprovedFeedback();
 
     unapprovedFeedback.value = data;
-  } catch (e) {
-    console.error('error getting unapproved feedback', e);
+  } catch (error) {
+    console.error('error getting unapproved feedback', error);
   }
 };
 
@@ -100,28 +101,38 @@ const viewUnapprovedFeedback = (data: IFeedback) => {
 };
 
 const dateToString = computed(() => {
-  if (!feedback.value) return '';
+  if (!feedback.value) {
+    return '';
+  }
 
   return dateAsMMDDHHMM(feedback.value.createdAt);
 });
 const getControllerName = computed(() => {
-  if (!feedback.value) return '';
+  if (!feedback.value) {
+    return '';
+  }
 
   return compileUsersName(feedback.value.controller);
 });
 const getFeedbackRating = computed(() => {
-  if (!feedback.value) return '';
+  if (!feedback.value) {
+    return '';
+  }
 
   return getRatingText(feedback.value.rating);
 });
 const getFeedbackStatus = computed(() => {
-  if (!feedback.value) return '';
+  if (!feedback.value) {
+    return '';
+  }
 
   return feedback.value.approved ? 'Approved' : 'Not Approved';
 });
 
 const approveFeedback = async () => {
-  if (!feedback.value) return;
+  if (!feedback.value) {
+    return;
+  }
   const fb = feedback.value;
 
   await executeApprove(async () => {
@@ -136,7 +147,9 @@ const approveFeedback = async () => {
 };
 
 const rejectFeedback = async () => {
-  if (!feedback.value) return;
+  if (!feedback.value) {
+    return;
+  }
   const fb = feedback.value;
 
   await executeReject(async () => {
