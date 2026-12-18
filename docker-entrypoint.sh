@@ -13,12 +13,11 @@ envsubst '${VITE_ORIGIN_ENDPOINT} ${NODE_ENV} ${OTEL_ENABLED}' \
 mv "$HTML.tmp" "$HTML"
 
 # Gateway host from OTEL_GATEWAY_HOST, else from the OTLP endpoint URL.
-# Fallback keeps nginx booting in stg where no telemetry is proxied.
 if [ -z "${OTEL_GATEWAY_HOST:-}" ] && [ -n "${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:-}" ]; then
 	OTEL_GATEWAY_HOST=$(printf '%s' "$OTEL_EXPORTER_OTLP_TRACES_ENDPOINT" |
 		sed -E 's#^[a-zA-Z]+://([^/]+).*$#\1#')
 fi
-: "${OTEL_GATEWAY_HOST:=otlp-gateway.invalid}"
+: "${OTEL_GATEWAY_HOST:=}"
 export OTEL_GATEWAY_HOST
 
 # Doppler stores `Authorization=Basic <b64>`; strip the name so nginx does not
@@ -32,3 +31,12 @@ export OTEL_AUTH_HEADER
 # Explicit variable list: nginx's own $vars must survive untouched.
 envsubst '${OTEL_GATEWAY_HOST} ${OTEL_AUTH_HEADER}' \
 	< "$CONF_DIR/default.conf.template" > "$CONF_DIR/default.conf"
+
+# nginx resolves static proxy_pass hosts at config load, so the /otlp proxy is
+# only emitted when fully configured; otherwise nginx would fail to start.
+if [ "$OTEL_ENABLED" != "true" ] || [ -z "$OTEL_GATEWAY_HOST" ] || [ -z "$OTEL_AUTH_HEADER" ]; then
+	sed -i \
+		-e '/# BEGIN OTLP ZONE/,/# END OTLP ZONE/d' \
+		-e '/# BEGIN OTLP LOCATIONS/,/# END OTLP LOCATIONS/d' \
+		"$CONF_DIR/default.conf"
+fi
