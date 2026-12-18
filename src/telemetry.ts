@@ -7,7 +7,10 @@ import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-http';
 import { registerInstrumentations } from '@opentelemetry/instrumentation';
 import { DocumentLoadInstrumentation } from '@opentelemetry/instrumentation-document-load';
 import { FetchInstrumentation } from '@opentelemetry/instrumentation-fetch';
-import { resourceFromAttributes } from '@opentelemetry/resources';
+import {
+  defaultResource,
+  resourceFromAttributes,
+} from '@opentelemetry/resources';
 import {
   BatchLogRecordProcessor,
   LoggerProvider,
@@ -17,14 +20,17 @@ import {
   WebTracerProvider,
 } from '@opentelemetry/sdk-trace-web';
 import {
+  ATTR_DEPLOYMENT_ENVIRONMENT_NAME,
   ATTR_EXCEPTION_MESSAGE,
   ATTR_EXCEPTION_STACKTRACE,
   ATTR_EXCEPTION_TYPE,
   ATTR_SERVICE_NAME,
+  ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
 
 const SERVICE_NAME = 'zau-ui';
 const DEPLOYMENT_ENVIRONMENT = 'production';
+const LEGACY_DEPLOYMENT_ENVIRONMENT = 'deployment.environment';
 const TRACES_ENDPOINT = '/otlp/v1/traces';
 const LOGS_ENDPOINT = '/otlp/v1/logs';
 
@@ -142,10 +148,17 @@ export function initTelemetry(): void {
   enabled = true;
 
   try {
-    const resource = resourceFromAttributes({
-      [ATTR_SERVICE_NAME]: SERVICE_NAME,
-      'deployment.environment': DEPLOYMENT_ENVIRONMENT,
-    });
+    // defaultResource() supplies telemetry.sdk.*, which Grafana needs to
+    // identify the SDK; ours wins on conflicts.
+    const resource = defaultResource().merge(
+      resourceFromAttributes({
+        [ATTR_SERVICE_NAME]: SERVICE_NAME,
+        [ATTR_SERVICE_VERSION]: __APP_VERSION__,
+        [ATTR_DEPLOYMENT_ENVIRONMENT_NAME]: DEPLOYMENT_ENVIRONMENT,
+        // Legacy key kept alongside the semconv one; Grafana queries use it.
+        [LEGACY_DEPLOYMENT_ENVIRONMENT]: DEPLOYMENT_ENVIRONMENT,
+      }),
+    );
 
     const tracerProvider = new WebTracerProvider({
       resource,

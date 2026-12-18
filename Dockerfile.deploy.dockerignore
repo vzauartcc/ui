@@ -1,3 +1,4 @@
 *
 !dist
-!nginx.conf
+!nginx.conf.template
+!docker-entrypoint.sh
