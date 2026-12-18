@@ -35,6 +35,8 @@ jobs:
             ghcr.io/vzauartcc/ui:${{ github.sha }}
             ghcr.io/vzauartcc/ui:latest
             ghcr.io/vzauartcc/ui:buildcache
+          build-args: |
+            APP_VERSION=${{ github.sha }}
           cache-from: type=registry,ref=ghcr.io/vzauartcc/ui:buildcache
           cache-to: type=registry,ref=ghcr.io/vzauartcc/ui:buildcache,mode=max
 

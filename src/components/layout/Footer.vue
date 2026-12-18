@@ -25,7 +25,7 @@ const updateTime = () => {
 
 onMounted(() => {
   updateTime();
-  timer = setInterval(updateTime, 1000);
+  timer = window.setInterval(updateTime, 1000);
 });
 
 onUnmounted(() => {
