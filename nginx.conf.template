@@ -1,6 +1,8 @@
 log_format main_custom '[$time_iso8601] $status $request_method $request_uri ($body_bytes_sent)B | Client:$remote_addr | ReqTime:${request_time}s UpstreamTime:${upstream_response_time}s';
 
-limit_req_zone $binary_remote_addr zone=otlp:10m rate=10r/s;
+# BEGIN OTLP ZONE
+limit_req_zone $binary_remote_addr zone=otlp:1m rate=10r/s;
+# END OTLP ZONE
 
 server {
 	listen 80;
@@ -48,6 +50,7 @@ server {
 		proxy_read_timeout 60s;
 	}
 
+	# BEGIN OTLP LOCATIONS
 	# Same-origin OTLP proxy to Grafana Cloud; write token stays server-side.
 	location = /otlp/v1/traces {
 		if ($request_method != POST) {
@@ -96,6 +99,7 @@ server {
 	location /otlp/ {
 		return 405;
 	}
+	# END OTLP LOCATIONS
 
 
     # Hashed build assets (immutable — content hash in the filename)
