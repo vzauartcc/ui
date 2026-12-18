@@ -9,6 +9,11 @@ import { createApp } from 'vue';
 import App from './App.vue';
 import router from './router';
 import './style.css';
+import { initTelemetry } from './telemetry';
+import { installTelemetryErrorHandlers } from './telemetryErrors';
+
+// Before createApp so instrumentation covers the whole page lifecycle.
+initTelemetry();
 
 const MyPreset = definePreset(Aura, {
   primitive: {
@@ -83,6 +88,8 @@ const MyPreset = definePreset(Aura, {
 });
 
 const app = createApp(App);
+
+installTelemetryErrorHandlers(app, router);
 
 app.use(PrimeVue, {
   theme: {
