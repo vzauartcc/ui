@@ -311,6 +311,10 @@ const showEndorsements = (controller: IController): Array<ICertification> => {
           :header="`${eventData.requiresEventEndorsement ? 'Event ' : ''}Endorsements`">
           <template #body="{ data }">
             <div class="flex gap-1">
+              <Tag
+                v-if="data.user.roleCodes?.includes('ace')"
+                value="ACE Team"
+                class="h-8 min-h-2 flex items-center justify-center text-center whitespace-nowrap border-0 bg-[#cd7f32] font-semibold text-white" />
               <div v-for="end of showEndorsements(data.user)" :key="end._id">
                 <Tag
                   severity="contrast"
