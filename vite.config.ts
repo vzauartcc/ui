@@ -29,7 +29,7 @@ export default defineConfig(({ mode }) => {
         apply: 'serve',
         transformIndexHtml: (html) =>
           html.replaceAll(
-            /\$(VITE_ORIGIN_ENDPOINT|NODE_ENV)/g,
+            /\$(VITE_ORIGIN_ENDPOINT|NODE_ENV|OTEL_ENABLED)/g,
             (_, key) => env[String(key)] || '',
           ),
       },
