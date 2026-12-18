@@ -5,12 +5,8 @@ import type { INewsArticle } from '@/services/news/news.types';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import FloatLabel from 'primevue/floatlabel';
@@ -35,7 +31,9 @@ const initialValues = ref({
 const article = ref<INewsArticle | null>(null);
 
 onMounted(async () => {
-  if (!slug) return;
+  if (!slug) {
+    return;
+  }
 
   if (slug === 'new') {
     useTitle('Create Article');
@@ -52,13 +50,13 @@ onMounted(async () => {
       title: data.title,
       content: data.content,
     };
-  } catch (e) {
-    console.error('error getting news article', e);
+  } catch (error) {
+    console.error('error getting news article', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.title) {
     errors.title = [{ message: 'Title is required' }];
@@ -75,7 +73,9 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const onSubmit = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 

@@ -18,7 +18,9 @@ const slug = Array.isArray(route.params.slug)
 const doc = ref<IDocument | null>(null);
 
 onMounted(async () => {
-  if (!slug) return;
+  if (!slug) {
+    return;
+  }
 
   try {
     const data = await filesService.getDocument(slug);
@@ -26,8 +28,8 @@ onMounted(async () => {
     doc.value = data;
 
     useTitle(data.name);
-  } catch (e) {
-    console.error('error getting document', e);
+  } catch (error) {
+    console.error('error getting document', error);
   }
 });
 </script>

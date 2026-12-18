@@ -62,18 +62,20 @@ const items = ref([
 const userStore = useUserStore();
 
 const filteredItems = computed(() => {
-  const filterMenu = (menuList: MenuItem[]): MenuItem[] => {
-    return menuList
-      .filter((item: MenuItem) => userStore.hasRating(item.requiredRating))
-      .map((item: MenuItem) => {
-        if (item.items) {
-          return {
-            ...item,
-            items: filterMenu(item.items),
-          };
-        }
-        return item;
-      });
+  const filterMenu = (menuList: Array<MenuItem>): Array<MenuItem> => {
+    const visible: Array<MenuItem> = [];
+
+    for (const item of menuList) {
+      if (!userStore.hasRating(item.requiredRating)) {
+        continue;
+      }
+
+      visible.push(
+        item.items ? { ...item, items: filterMenu(item.items) } : item,
+      );
+    }
+
+    return visible;
   };
 
   return filterMenu(items.value);

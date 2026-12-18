@@ -3,11 +3,12 @@ import { staffingRequestService } from '@/services/staffingRequest/staffingReque
 import type { IUpcomingStaffingRequest } from '@/services/staffingRequest/staffingRequest.types';
 import { dateAsMMDDHHMM } from '@/utils/date';
 import Column from 'primevue/column';
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
+import DataTable from 'primevue/datatable';
+import type { DataTablePageEvent } from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
 
-const staffingRequests = ref<IUpcomingStaffingRequest[] | null>(null);
+const staffingRequests = ref<Array<IUpcomingStaffingRequest> | null>(null);
 const lazyParams = ref({ page: 1, limit: 10 });
 const archiveLoading = ref(true);
 const totalRequests = ref(0);
@@ -27,8 +28,8 @@ const loadLazyArchive = async () => {
 
     staffingRequests.value = data.requests;
     totalRequests.value = data.amount;
-  } catch (e) {
-    console.error('error getting staffing requests', e);
+  } catch (error) {
+    console.error('error getting staffing requests', error);
   } finally {
     archiveLoading.value = false;
   }

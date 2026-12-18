@@ -12,8 +12,8 @@ export interface IOnlinePilot {
 }
 
 export interface IOnlineResponse {
-  pilots: IOnlinePilot[];
-  atc: IOnlineController[];
+  pilots: Array<IOnlinePilot>;
+  atc: Array<IOnlineController>;
 }
 
 interface TopController {
@@ -23,6 +23,6 @@ interface TopController {
 }
 
 export interface ITopControllers {
-  controllers: TopController[];
-  positions: TopController[];
+  controllers: Array<TopController>;
+  positions: Array<TopController>;
 }

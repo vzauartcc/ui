@@ -28,9 +28,9 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Manage Milestones');
 
-const milestones = ref<Record<string, ITrainingMilestone[]>>({});
-const milestoneTypes = ref<string[]>([]);
-const endorsements = ref<ICertification[]>([]);
+const milestones = ref<Record<string, Array<ITrainingMilestone>>>({});
+const milestoneTypes = ref<Array<string>>([]);
+const endorsements = ref<Array<ICertification>>([]);
 
 const visible = ref(false);
 const edit = ref({
@@ -53,8 +53,8 @@ onMounted(async () => {
     const data = await controllerService.getCertifications();
 
     endorsements.value = data;
-  } catch (e) {
-    console.error('error getting certifications', e);
+  } catch (error) {
+    console.error('error getting certifications', error);
   }
 });
 
@@ -68,12 +68,12 @@ const getMilestones = async () => {
         .filter((m) => m.type === mt)
         .sort((a, b) => a.order - b.order);
     });
-  } catch (e) {
-    console.error('error getting milestones', e);
+  } catch (error) {
+    console.error('error getting milestones', error);
   }
 };
 
-const updateMilestones = async (newArray: ITrainingMilestone[]) => {
+const updateMilestones = async (newArray: Array<ITrainingMilestone>) => {
   await executeReorder(async () => {
     await trainingService.reorderMilestones(newArray);
 
@@ -82,22 +82,28 @@ const updateMilestones = async (newArray: ITrainingMilestone[]) => {
 };
 
 const moveUp = (id: string, milestoneType: string) => {
-  const retval: ITrainingMilestone[] = Array.from({
-    length: milestones.value[milestoneType]!.length,
-  });
-
   const type = milestones.value[milestoneType];
-  if (!type) return;
+  if (!type) {
+    return;
+  }
+
+  const retval: Array<ITrainingMilestone> = Array.from({ length: type.length });
 
   for (let i = type.length - 1; i >= 0; i--) {
-    const el = type[i]!;
+    const el = type[i];
+    if (!el) {
+      continue;
+    }
+
     if (i === 0 && el._id === id) {
       return;
     }
 
-    if (el._id === id) {
-      retval[i] = type[i - 1]!;
-      retval[i - 1] = type[i]!;
+    const previous = type[i - 1];
+
+    if (el._id === id && previous) {
+      retval[i] = previous;
+      retval[i - 1] = el;
       i--;
     } else {
       retval[i] = el;
@@ -108,20 +114,27 @@ const moveUp = (id: string, milestoneType: string) => {
 };
 
 const moveDown = (id: string, milestoneType: string) => {
-  const retval: ITrainingMilestone[] = [];
+  const retval: Array<ITrainingMilestone> = [];
 
   const type = milestones.value[milestoneType];
-  if (!type) return;
+  if (!type) {
+    return;
+  }
 
   for (let i = 0; i < type.length; i++) {
-    const el = type[i]!;
+    const el = type[i];
+    if (!el) {
+      continue;
+    }
+
     if (i === type.length - 1 && el._id === id) {
       return;
     }
 
-    if (el._id === id) {
-      retval.push(type[i + 1]!);
-      retval.push(type[i]!);
+    const next = type[i + 1];
+
+    if (el._id === id && next) {
+      retval.push(next, el);
       i++;
     } else {
       retval.push(el);

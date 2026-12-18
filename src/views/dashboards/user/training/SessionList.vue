@@ -14,7 +14,7 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Past Training Sessions');
 
-const sessions = ref<ITrainingSession[] | null>(null);
+const sessions = ref<Array<ITrainingSession> | null>(null);
 const lazyParams = ref({ page: 1, limit: 10 });
 const archiveLoading = ref(true);
 const totalItems = ref(0);
@@ -34,8 +34,8 @@ const loadLazyArchive = async () => {
 
     sessions.value = data.sessions;
     totalItems.value = data.count;
-  } catch (e) {
-    console.error('error getting staffing requests', e);
+  } catch (error) {
+    console.error('error getting staffing requests', error);
   } finally {
     archiveLoading.value = false;
   }

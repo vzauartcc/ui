@@ -20,7 +20,9 @@ const slug = Array.isArray(route.params.slug)
 const article = ref<INewsArticle | null>(null);
 
 onMounted(async () => {
-  if (!slug) return;
+  if (!slug) {
+    return;
+  }
 
   try {
     const data = await newsService.getArticle(slug);
@@ -28,8 +30,8 @@ onMounted(async () => {
     article.value = data;
 
     useTitle(data.title);
-  } catch (e) {
-    console.error('error getting article', e);
+  } catch (error) {
+    console.error('error getting article', error);
   }
 });
 </script>

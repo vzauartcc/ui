@@ -18,8 +18,8 @@ const saveAcknowledgement = () => {
     localStorage.setItem('notice', 'true');
 
     showNotice.value = false;
-  } catch (e) {
-    console.error('error saving notice acknowledgement', e);
+  } catch (error) {
+    console.error('error saving notice acknowledgement', error);
   }
 };
 
@@ -35,8 +35,8 @@ const checkAcknowledgement = () => {
     const data = localStorage.getItem('notice');
 
     showNotice.value = data !== 'true';
-  } catch (e) {
-    console.error('error checking notice acknowledgement', e);
+  } catch (error) {
+    console.error('error checking notice acknowledgement', error);
   }
 };
 </script>

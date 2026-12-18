@@ -25,15 +25,15 @@ onMounted(async () => {
     const data = await ratingExamService.getRatingExam(id ?? '');
 
     ratingExam.value = data;
-  } catch (e) {
-    console.error('error getting rating exam', e);
+  } catch (error) {
+    console.error('error getting rating exam', error);
   }
 });
 
 type IndicatorType = IRatingExamIndicator['type'];
 type GroupedIndicators = Record<
   IndicatorType,
-  Record<string, IRatingExamIndicator[]>
+  Record<string, Array<IRatingExamIndicator>>
 >;
 
 const groupedIndicators = computed<GroupedIndicators>(() => {
@@ -41,9 +41,11 @@ const groupedIndicators = computed<GroupedIndicators>(() => {
     theory: {},
     practical: {},
   };
-  if (!ratingExam.value) return groups;
+  if (!ratingExam.value) {
+    return groups;
+  }
 
-  const indicators: IRatingExamIndicator[] = ratingExam.value.indicators;
+  const indicators: Array<IRatingExamIndicator> = ratingExam.value.indicators;
   indicators.sort(
     (a, b) =>
       textSort(b.type, a.type) ||
@@ -52,15 +54,16 @@ const groupedIndicators = computed<GroupedIndicators>(() => {
   );
 
   for (const indicator of indicators) {
-    groups[indicator.type][indicator.category] ??= [];
-    groups[indicator.type][indicator.category]!.push(indicator);
+    const category = (groups[indicator.type][indicator.category] ??= []);
+
+    category.push(indicator);
   }
 
   return groups;
 });
 
 const getTotalIndicators = (
-  categories: Record<string, IRatingExamIndicator[]>,
+  categories: Record<string, Array<IRatingExamIndicator>>,
 ) =>
   Object.values(categories).reduce(
     (total, indicators) => total + indicators.length,

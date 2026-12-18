@@ -9,12 +9,8 @@ import type {
 import { useUserStore } from '@/stores/user';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import { storeToRefs } from 'pinia';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -35,8 +31,8 @@ const { user } = storeToRefs(userStore);
 const router = useRouter();
 const { isSubmitting, execute } = useAsyncSubmit();
 
-const waitlist = ref<ITrainingWaitlist[] | null>(null);
-const endorsements = ref<ITrainingMilestone[]>([]);
+const waitlist = ref<Array<ITrainingWaitlist> | null>(null);
+const endorsements = ref<Array<ITrainingMilestone>>([]);
 
 const visible = ref(false);
 
@@ -54,8 +50,8 @@ onMounted(async () => {
     const data = await trainingService.getWaitlist();
 
     waitlist.value = data;
-  } catch (e) {
-    console.error('error getting waitlist', e);
+  } catch (error) {
+    console.error('error getting waitlist', error);
   }
 
   try {
@@ -64,21 +60,23 @@ onMounted(async () => {
     endorsements.value = data.milestones
       .filter((m) => m.type === 'waitlist')
       .sort((a, b) => a.order - b.order);
-  } catch (e) {
-    console.error('error getting endorsements', e);
+  } catch (error) {
+    console.error('error getting endorsements', error);
   }
 });
 
 const isOnWaitlist = computed(() => {
+  const currentUser = user.value;
+
   return (
-    waitlist.value &&
-    user.value &&
-    waitlist.value.some((w) => w.studentCid === user.value!.cid)
+    !!currentUser &&
+    !!waitlist.value &&
+    waitlist.value.some((w) => w.studentCid === currentUser.cid)
   );
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.endorsement) {
     errors.endorsement = [{ message: 'Milestone is required.' }];
@@ -95,13 +93,20 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const saveForm = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
+  const currentUser = user.value;
+
+  if (!currentUser) {
+    return;
+  }
 
   await execute(async () => {
     await trainingService.createWaitlistEntry({
-      student: user.value!.cid,
+      student: currentUser.cid,
       certification: values.endorsement,
       availability: values.availability,
     });

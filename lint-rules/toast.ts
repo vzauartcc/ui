@@ -1,5 +1,5 @@
-import { Rule } from 'eslint';
-import { CallExpression } from 'estree';
+import type { Rule } from 'eslint';
+import type { CallExpression } from 'estree';
 
 export const toastPunctuationRule: Rule.RuleModule = {
   meta: {
@@ -18,7 +18,7 @@ export const toastPunctuationRule: Rule.RuleModule = {
 
   create(context: Rule.RuleContext) {
     // Valid punctuation characters
-    const allowedPunctuation = ['.', '!', '?'];
+    const allowedPunctuation = new Set(['.', '!', '?']);
 
     return {
       CallExpression(node: CallExpression) {
@@ -52,9 +52,9 @@ export const toastPunctuationRule: Rule.RuleModule = {
         // 3. Handle standard String Literals (e.g., "An error occurred")
         if (firstArg.type === 'Literal' && typeof firstArg.value === 'string') {
           const str = firstArg.value.trim();
-          const lastChar = str.charAt(str.length - 1);
+          const lastChar = str.at(-1);
 
-          if (!allowedPunctuation.includes(lastChar)) {
+          if (!allowedPunctuation.has(lastChar ?? '')) {
             context.report({
               node: firstArg,
               messageId: 'missingPunctuation',
@@ -67,9 +67,9 @@ export const toastPunctuationRule: Rule.RuleModule = {
           typeof secondArg.value === 'string'
         ) {
           const str = secondArg.value.trim();
-          const lastChar = str.charAt(str.length - 1);
+          const lastChar = str.at(-1);
 
-          if (!allowedPunctuation.includes(lastChar)) {
+          if (!allowedPunctuation.has(lastChar ?? '')) {
             context.report({
               node: secondArg,
               messageId: 'missingPunctuation',
@@ -80,13 +80,13 @@ export const toastPunctuationRule: Rule.RuleModule = {
         // 4. Handle Template Literals (e.g., `Failed to load ${data}`)
         // Note: This only reliably checks if the template ends in static text, not a variable.
         if (firstArg.type === 'TemplateLiteral') {
-          const lastQuasis = firstArg.quasis[firstArg.quasis.length - 1];
-          if (lastQuasis.value.cooked) {
+          const lastQuasis = firstArg.quasis.at(-1);
+          if (lastQuasis?.value.cooked) {
             const str = lastQuasis.value.cooked.trim();
             // Only check if it actually ends with text, not a variable expression like `${err}`
             if (str.length > 0) {
-              const lastChar = str.charAt(str.length - 1);
-              if (!allowedPunctuation.includes(lastChar)) {
+              const lastChar = str.at(-1);
+              if (!allowedPunctuation.has(lastChar ?? '')) {
                 context.report({
                   node: secondArg,
                   messageId: 'missingPunctuation',
@@ -97,13 +97,13 @@ export const toastPunctuationRule: Rule.RuleModule = {
         }
 
         if (secondArg.type === 'TemplateLiteral') {
-          const lastQuasis = secondArg.quasis[secondArg.quasis.length - 1];
-          if (lastQuasis.value.cooked) {
+          const lastQuasis = secondArg.quasis.at(-1);
+          if (lastQuasis?.value.cooked) {
             const str = lastQuasis.value.cooked.trim();
             // Only check if it actually ends with text, not a variable expression like `${err}`
             if (str.length > 0) {
-              const lastChar = str.charAt(str.length - 1);
-              if (!allowedPunctuation.includes(lastChar)) {
+              const lastChar = str.at(-1);
+              if (!allowedPunctuation.has(lastChar ?? '')) {
                 context.report({
                   node: secondArg,
                   messageId: 'missingPunctuation',

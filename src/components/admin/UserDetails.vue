@@ -34,7 +34,9 @@ interface IHistory {
   isStart: boolean;
 }
 const history = computed(() => {
-  if (!props.user || !props.user.history) return [];
+  if (!props.user || !props.user.history) {
+    return [];
+  }
 
   if (props.user.history.length === 0) {
     return [
@@ -50,20 +52,21 @@ const history = computed(() => {
     (a, b) => new Date(a.end).getTime() - new Date(b.end).getTime(),
   );
 
-  const tmp: IHistory[] = [];
+  const tmp: Array<IHistory> = [];
 
   sorted.forEach((h) => {
-    tmp.push({
-      date: new Date(h.start),
-      reason: 'Transferred into facility',
-      isStart: true,
-    });
-
-    tmp.push({
-      date: new Date(h.end),
-      reason: h.reason,
-      isStart: false,
-    });
+    tmp.push(
+      {
+        date: new Date(h.start),
+        reason: 'Transferred into facility',
+        isStart: true,
+      },
+      {
+        date: new Date(h.end),
+        reason: h.reason,
+        isStart: false,
+      },
+    );
   });
 
   return tmp;

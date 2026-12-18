@@ -2,7 +2,7 @@ import { zauApi } from '@/utils/api';
 import type { IEvent, IEventArchive, IPositions } from './events.types';
 
 export const eventService = {
-  getEvents(): Promise<IEvent[]> {
+  getEvents(): Promise<Array<IEvent>> {
     return zauApi.get('event').json();
   },
   getPast(page = 1, limit = 20): Promise<IEventArchive> {
@@ -17,11 +17,11 @@ export const eventService = {
   deleteSignup(url: string) {
     return zauApi.delete(`event/${url}/signup`).json();
   },
-  submitSignup(url: string, requests: string[]) {
+  submitSignup(url: string, requests: Array<string>) {
     return zauApi
       .patch(`event/${url}/signup`, {
         json: {
-          requests: requests,
+          requests,
         },
       })
       .json();
@@ -58,7 +58,7 @@ export const eventService = {
     startTime: string,
     endTime: string,
     description: string,
-    positions: string[],
+    positions: Array<string>,
     fileData: File | null,
     endorsementRequired: boolean,
   ): Promise<{ url: string; eventId: string }> {

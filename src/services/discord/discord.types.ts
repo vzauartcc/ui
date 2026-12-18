@@ -8,7 +8,7 @@ export interface IBotConfig {
   id: string; // Guild ID
   type: 'discord';
   repostChannels: Record<string, string>;
-  managedRoles: IManagedRole[];
+  managedRoles: Array<IManagedRole>;
   ironMic: IChannelMessagePair;
   onlineControllers: IChannelMessagePair;
   cleanupChannels: Record<string, string>;

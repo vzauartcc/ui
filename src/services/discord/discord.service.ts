@@ -16,19 +16,19 @@ export const discordService = {
   linkDiscord(code: string, state: string) {
     return zauApi.post('discord/info', { json: { code, state } }).json();
   },
-  getServers(): Promise<IServerList[]> {
+  getServers(): Promise<Array<IServerList>> {
     return zauApi.get('discord/bot/all-guilds').json();
   },
   getConfig(id: string): Promise<IBotConfig> {
     return zauApi.get(`discord/bot/config/${id}`).json();
   },
-  getServerChannels(id: string): Promise<IDiscordChannel[]> {
+  getServerChannels(id: string): Promise<Array<IDiscordChannel>> {
     return zauApi.get(`discord/bot/all-channels?guildId=${id}`, {}).json();
   },
-  getServerRoles(id: string): Promise<IDiscordRole[]> {
+  getServerRoles(id: string): Promise<Array<IDiscordRole>> {
     return zauApi.get(`discord/bot/all-roles?guildId=${id}`, {}).json();
   },
-  getChannelMessages(id: string): Promise<IDiscordMessage[]> {
+  getChannelMessages(id: string): Promise<Array<IDiscordMessage>> {
     return zauApi.get(`discord/bot/all-messages?channelId=${id}`, {}).json();
   },
   getMessageContent(

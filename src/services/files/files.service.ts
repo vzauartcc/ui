@@ -2,10 +2,10 @@ import { zauApi } from '@/utils/api';
 import type { IDocument, IDownload } from './files.types';
 
 export const filesService = {
-  getDocuments(): Promise<IDocument[]> {
+  getDocuments(): Promise<Array<IDocument>> {
     return zauApi.get('file/documents').json();
   },
-  getDownloads(): Promise<IDownload[]> {
+  getDownloads(): Promise<Array<IDownload>> {
     return zauApi.get('file/downloads').json();
   },
   getDocument(slug: string): Promise<IDocument> {

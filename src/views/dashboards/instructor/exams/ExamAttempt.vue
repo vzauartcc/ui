@@ -14,12 +14,8 @@ import { storeToRefs } from 'pinia';
 import Card from 'primevue/card';
 import Message from 'primevue/message';
 import ProgressSpinner from 'primevue/progressspinner';
-import {
-  onMounted,
-  ref,
-  useTemplateRef,
-  type ComponentPublicInstance,
-} from 'vue';
+import { onMounted, ref, useTemplateRef } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import { useRoute } from 'vue-router';
 
 useTitle('Written Exam Attempt');
@@ -35,7 +31,7 @@ const id = Array.isArray(route.params.id)
   : route.params.id;
 
 const questionElements =
-  useTemplateRef<(InstanceType<typeof Card> & ComponentPublicInstance)[]>(
+  useTemplateRef<Array<InstanceType<typeof Card> & ComponentPublicInstance>>(
     'questionElements',
   );
 const overviewElement = useTemplateRef<
@@ -47,7 +43,7 @@ interface ILocalQuestion {
   response: IResponse;
 }
 
-const questions = ref<ILocalQuestion[]>([]);
+const questions = ref<Array<ILocalQuestion>>([]);
 
 const emptyResponse = (question: IQuestion): IResponse => {
   return {
@@ -55,12 +51,14 @@ const emptyResponse = (question: IQuestion): IResponse => {
     selectedOptions: [],
     timeSpent: 0,
     isCorrect: false,
-    question: question,
+    question,
   };
 };
 
 onMounted(async () => {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
 
   try {
     const data = await examService.getExamAttempt(id);
@@ -76,13 +74,15 @@ onMounted(async () => {
           emptyResponse(q),
       });
     });
-  } catch (e) {
-    console.error('error getting exam attempt', e);
+  } catch (error) {
+    console.error('error getting exam attempt', error);
   }
 });
 
 const scrollToSection = (index: number) => {
-  if (!questionElements.value) return;
+  if (!questionElements.value) {
+    return;
+  }
 
   const target = questionElements.value[index];
 

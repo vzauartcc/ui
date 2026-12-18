@@ -36,14 +36,16 @@ onUnmounted(() => {
 });
 
 const checkSplit = async () => {
-  if (splitStore.isDismissed()) return;
+  if (splitStore.isDismissed()) {
+    return;
+  }
 
   try {
     const data = await splitService.isSplit();
 
     isSplit.value = data;
-  } catch (e) {
-    console.error('error getting split status', e);
+  } catch (error) {
+    console.error('error getting split status', error);
   }
 };
 

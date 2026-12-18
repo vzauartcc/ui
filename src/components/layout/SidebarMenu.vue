@@ -7,7 +7,7 @@ import { ref, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
 
 const props = defineProps<{
-  filteredItems: MenuItem[];
+  filteredItems: Array<MenuItem>;
 }>();
 
 const route = useRoute();
@@ -17,7 +17,7 @@ watchEffect(() => {
   const currentPath = route.path;
   const newExpandedKeys: Record<string, boolean> = {};
 
-  const findActiveParent = (menuItems: MenuItem[]): boolean => {
+  const findActiveParent = (menuItems: Array<MenuItem>): boolean => {
     for (const item of menuItems) {
       if (item.items) {
         // If a child underneath this parent matches the URL

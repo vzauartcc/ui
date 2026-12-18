@@ -35,7 +35,9 @@ const attemptId = Array.isArray(route.params.id)
   : route.params.id;
 
 onMounted(async () => {
-  if (!attemptId) return;
+  if (!attemptId) {
+    return;
+  }
 
   try {
     const data = await examService.getExamAttempt(attemptId);
@@ -53,25 +55,22 @@ onMounted(async () => {
 
     attempt.value = data;
 
-    if (data.status === 'not_started') {
+    const firstQuestion = data.questionOrder.at(0);
+
+    if (data.status === 'not_started' && firstQuestion) {
       // Force exam to enter in_progress state.
-      await examService.saveAnswer(
-        attempt.value._id,
-        data.questionOrder[0]!._id,
-        [],
-        0,
-      );
+      await examService.saveAnswer(attempt.value._id, firstQuestion._id, [], 0);
     }
 
     const firstResponse = data.responses.find(
-      (r) => r.questionId === data.questionOrder[0]!._id,
+      (r) => r.questionId === firstQuestion?._id,
     );
 
     selectedOptions.value = firstResponse
       ? [...firstResponse.selectedOptions]
       : [];
-  } catch (e) {
-    console.error('error getting exam attempt', e);
+  } catch (error) {
+    console.error('error getting exam attempt', error);
   }
 });
 
@@ -80,14 +79,18 @@ onMounted(async () => {
 watch(
   () => attempt.value?.responses,
   (newResponses) => {
-    if (!newResponses) return;
+    if (!newResponses) {
+      return;
+    }
 
-    const res = newResponses.find(
-      (r) =>
-        attempt.value?.questionOrder[activeQuestion.value - 1]!._id ===
-        r.questionId,
+    const currentQuestion = attempt.value?.questionOrder.at(
+      activeQuestion.value - 1,
     );
-    if (!res) return;
+
+    const res = newResponses.find((r) => currentQuestion?._id === r.questionId);
+    if (!res) {
+      return;
+    }
 
     selectedOptions.value = [...res.selectedOptions];
   },
@@ -96,7 +99,7 @@ watch(
   },
 );
 
-const selectedOptions = ref<string[]>([]);
+const selectedOptions = ref<Array<string>>([]);
 const isSaving = ref(false);
 const startTime = ref(Date.now());
 
@@ -104,10 +107,12 @@ const { isSubmitting, execute } = useAsyncSubmit();
 
 const saveAnswer = async (
   questionOrder: number,
-  answers: string[],
+  answers: Array<string>,
   timeSpent: number,
 ) => {
-  if (!attempt.value) return;
+  if (!attempt.value) {
+    return;
+  }
 
   try {
     const question = attempt.value.questionOrder[questionOrder - 1];
@@ -154,23 +159,27 @@ const saveAnswer = async (
     );
     const next = [...attempt.value.responses];
 
-    if (index >= 0) {
-      next[index] = { ...next[index]!, ...payload };
+    const existing = next[index];
+
+    if (existing) {
+      next[index] = { ...existing, ...payload };
     } else {
       // isCorrect is only known after the exam is submitted.
       next.push({ ...payload, isCorrect: false, question });
     }
 
     attempt.value.responses = next;
-  } catch (e) {
-    console.error('error saving answer', e);
+  } catch (error) {
+    console.error('error saving answer', error);
   } finally {
     isSaving.value = false;
   }
 };
 
 const handleStepChange = async (requestedStep: number) => {
-  if (requestedStep === activeQuestion.value) return;
+  if (requestedStep === activeQuestion.value) {
+    return;
+  }
 
   await saveAnswer(
     activeQuestion.value,
@@ -178,9 +187,10 @@ const handleStepChange = async (requestedStep: number) => {
     Date.now() - startTime.value,
   );
 
+  const requestedQuestion = attempt.value?.questionOrder.at(requestedStep - 1);
+
   const response = attempt.value?.responses.find(
-    (r) =>
-      attempt.value?.questionOrder[requestedStep - 1]!._id === r.questionId,
+    (r) => requestedQuestion?._id === r.questionId,
   );
 
   selectedOptions.value = response ? [...response.selectedOptions] : [];
@@ -190,25 +200,31 @@ const handleStepChange = async (requestedStep: number) => {
 };
 
 const allQuestionsAnswered = computed(() => {
-  if (!attempt.value) return false;
+  if (!attempt.value) {
+    return false;
+  }
 
-  const notAnswered = attempt.value.questionOrder.filter(
+  const { responses, questionOrder } = attempt.value;
+
+  const notAnswered = questionOrder.filter(
     (q) =>
-      !attempt.value!.responses.some(
+      !responses.some(
         (r) => r.questionId === q._id && r.selectedOptions.length > 0,
       ),
   );
 
+  const activeQuestionId = questionOrder.at(activeQuestion.value - 1)?._id;
+
   return (
     notAnswered.length === 0 ||
-    (notAnswered.length === 1 &&
-      attempt.value.questionOrder[activeQuestion.value - 1]!._id ===
-        notAnswered[0]!._id)
+    (notAnswered.length === 1 && activeQuestionId === notAnswered[0]?._id)
   );
 });
 
 const submitExam = async () => {
-  if (!attempt.value) return;
+  if (!attempt.value) {
+    return;
+  }
 
   if (!allQuestionsAnswered.value) {
     alert('Some questions are missing!');
@@ -223,7 +239,9 @@ const submitExam = async () => {
       Date.now() - startTime.value,
     );
 
-    if (!attempt.value) return;
+    if (!attempt.value) {
+      return;
+    }
     const attemptId = attempt.value._id;
 
     await examService.submitExam(attemptId);
@@ -233,15 +251,21 @@ const submitExam = async () => {
 };
 
 const questionIsAnswered = (id: number) => {
-  if (!attempt.value) return false;
+  if (!attempt.value) {
+    return false;
+  }
 
   const question = attempt.value.questionOrder[id];
-  if (!question) return false;
+  if (!question) {
+    return false;
+  }
 
   const response = attempt.value.responses.find(
     (r) => r.questionId === question._id,
   );
-  if (!response) return false;
+  if (!response) {
+    return false;
+  }
 
   return response.selectedOptions.length > 0;
 };

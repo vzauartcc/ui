@@ -9,12 +9,8 @@ import type {
 import { compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Fieldset from 'primevue/fieldset';
@@ -35,14 +31,14 @@ const id =
 
 const router = useRouter();
 const { isSubmitting, execute } = useAsyncSubmit();
-const endorsements = ref<ITrainingMilestone[] | null>(null);
-const instructors = ref<IInstructor[] | null>(null);
+const endorsements = ref<Array<ITrainingMilestone> | null>(null);
+const instructors = ref<Array<IInstructor> | null>(null);
 
 const signup = ref<ITrainingWaitlist | null>(null);
 
 const initialValues = ref({
   studentCid: -1,
-  availability: [] as string[],
+  availability: [] as Array<string>,
   instructor: -1,
   endorsement: '',
   notes: '',
@@ -70,8 +66,8 @@ onMounted(async () => {
     };
 
     signup.value = data;
-  } catch (e) {
-    console.error('error getting controllers', e);
+  } catch (error) {
+    console.error('error getting controllers', error);
   }
 
   try {
@@ -80,8 +76,8 @@ onMounted(async () => {
     endorsements.value = data.milestones
       .filter((m) => m.type === 'waitlist')
       .sort((a, b) => a.order - b.order);
-  } catch (e) {
-    console.error('error getting certifications', e);
+  } catch (error) {
+    console.error('error getting certifications', error);
   }
 
   try {
@@ -97,13 +93,13 @@ onMounted(async () => {
       },
       ...data,
     ];
-  } catch (e) {
-    console.error('error getting instructors', e);
+  } catch (error) {
+    console.error('error getting instructors', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.instructor) {
     errors.instructor = [{ message: 'Instructor is required' }];
@@ -124,7 +120,9 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const saveForm = async (event: FormSubmitEvent) => {
-  if (!event.valid || !signup.value) return;
+  if (!event.valid || !signup.value) {
+    return;
+  }
 
   const { values } = event;
   const signupId = signup.value._id;

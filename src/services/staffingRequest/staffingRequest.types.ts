@@ -23,10 +23,10 @@ export type IUpcomingStaffingRequest = Omit<IStaffingRequest, 'name' | 'email'>;
 
 export interface IStaffingRequestsResponse {
   amount: number;
-  requests: IStaffingRequest[];
+  requests: Array<IStaffingRequest>;
 }
 
 export interface IUpcomingStaffingRequestsResponse {
   amount: number;
-  requests: IUpcomingStaffingRequest[];
+  requests: Array<IUpcomingStaffingRequest>;
 }

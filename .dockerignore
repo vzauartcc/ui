@@ -51,6 +51,7 @@ temp/
 *.temp
 *.cache
 .cache/
+.eslintcache
 *.pid
 *.seed
 *.pid.lock
@@ -60,7 +61,7 @@ temp/
 eslint.config.ts
 lint-rules/
 .oxfmtrc.json
-.oxlintrc.json
+oxlint.config.ts
 scripts/
 doppler-template.yaml
 .dockerignore

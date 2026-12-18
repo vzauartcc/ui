@@ -7,12 +7,8 @@ import { useTitle } from '@/utils/title';
 import { useUserStore } from '@/stores/user';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import FloatLabel from 'primevue/floatlabel';
@@ -35,7 +31,7 @@ const userStore = useUserStore();
 const { isSubmitting, execute } = useAsyncSubmit();
 const fileData = ref<File | null>(null);
 
-const RESTRICTED_CATEGORIES = ['ins', 'insguides'];
+const RESTRICTED_CATEGORIES = new Set(['ins', 'insguides']);
 
 const typeOptions = computed(() => {
   const options = [
@@ -58,8 +54,7 @@ const typeOptions = computed(() => {
   ];
 
   return options.filter(
-    (o) =>
-      userStore.isTrainingStaff || !RESTRICTED_CATEGORIES.includes(o.value),
+    (o) => userStore.isTrainingStaff || !RESTRICTED_CATEGORIES.has(o.value),
   );
 });
 
@@ -67,7 +62,9 @@ const file = ref<IDownload | null>(null);
 const initialValues = ref<Partial<IDownload>>({});
 
 onMounted(async () => {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
 
   if (id === 'new') {
     useTitle('Create Download');
@@ -90,13 +87,13 @@ onMounted(async () => {
 
     file.value = data;
     initialValues.value = data;
-  } catch (e) {
-    console.error('error getting download', e);
+  } catch (error) {
+    console.error('error getting download', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.name) {
     errors.name = [{ message: 'Name is required' }];
@@ -119,14 +116,18 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const onSubmit = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 
   await execute(async () => {
-    if (file.value!._id) {
+    const currentFile = file.value;
+
+    if (currentFile?._id) {
       const data = await filesService.editDownload(
-        file.value!._id,
+        currentFile._id,
         values as IDownload,
         fileData.value,
       );
@@ -158,20 +159,28 @@ const onSubmit = async (event: FormSubmitEvent) => {
 
 const uploadProgress = ref(-1);
 const uploadDownload = async (url: string) => {
+  const upload = fileData.value;
+
+  if (!upload) {
+    return;
+  }
+
   try {
     uploadProgress.value = 0;
     await s3Service.upload(
       url,
-      fileData.value!,
-      fileData.value!.type,
+      upload,
+      upload.type,
       (progress) => (uploadProgress.value = progress),
     );
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  } catch (e) {
-    console.error('error uploading to s3', e);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1000);
+    });
+  } catch (error) {
+    console.error('error uploading to s3', error);
     toastError('Error uploading!', 'An error occurred uploading the file.');
-    throw e;
+    throw error;
   }
 };
 </script>

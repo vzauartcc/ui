@@ -7,7 +7,9 @@ export const setToastInstance = (instance: ToastServiceMethods) => {
 };
 
 export function toastInfo(title: string, message: string) {
-  if (!toastInstance) return;
+  if (!toastInstance) {
+    return;
+  }
 
   toastInstance.add({
     severity: 'info',
@@ -18,7 +20,9 @@ export function toastInfo(title: string, message: string) {
 }
 
 export function toastSuccess(title: string, message: string) {
-  if (!toastInstance) return;
+  if (!toastInstance) {
+    return;
+  }
 
   toastInstance.add({
     severity: 'success',
@@ -29,7 +33,9 @@ export function toastSuccess(title: string, message: string) {
 }
 
 export function toastWarning(title: string, message: string) {
-  if (!toastInstance) return;
+  if (!toastInstance) {
+    return;
+  }
 
   toastInstance.add({
     severity: 'warning',
@@ -40,7 +46,9 @@ export function toastWarning(title: string, message: string) {
 }
 
 export function toastError(title: string, message: string) {
-  if (!toastInstance) return;
+  if (!toastInstance) {
+    return;
+  }
 
   toastInstance.add({
     severity: 'error',

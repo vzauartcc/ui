@@ -8,10 +8,11 @@ import { useTitle } from '@/utils/title';
 import { FilterMatchMode } from '@primevue/core/api';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
-import DataTable, {
-  type DataTableFilterEvent,
-  type DataTableFilterMetaData,
-  type DataTablePageEvent,
+import DataTable from 'primevue/datatable';
+import type {
+  DataTableFilterEvent,
+  DataTableFilterMetaData,
+  DataTablePageEvent,
 } from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressspinner';
 import Select from 'primevue/select';
@@ -19,12 +20,12 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Action Log');
 
-const dossierItems = ref<IDossier[] | null>(null);
+const dossierItems = ref<Array<IDossier> | null>(null);
 const lazyParams = ref({ page: 1, limit: 25, action: 0 });
 const archiveLoading = ref(true);
 const totalItems = ref(0);
 
-const dossierTypes = ref<{ value: number; label: string }[]>([]);
+const dossierTypes = ref<Array<{ value: number; label: string }>>([]);
 const filters = ref({
   actionType: { value: 0, matchMode: FilterMatchMode.EQUALS },
 });
@@ -41,8 +42,8 @@ const loadLazyArchive = async () => {
 
     dossierItems.value = data.dossier;
     totalItems.value = data.amount;
-  } catch (e) {
-    console.error('error getting action log', e);
+  } catch (error) {
+    console.error('error getting action log', error);
   } finally {
     archiveLoading.value = false;
   }
@@ -72,14 +73,11 @@ onMounted(async () => {
   try {
     const data = await controllerService.getActionLogTypes();
 
-    const tmp: { value: number; label: string }[] = [];
-    for (let i = 0; i < data.length; i++) {
-      tmp.push({ value: i, label: data[i]! });
-    }
+    const tmp = data.map((label, i) => ({ value: i, label }));
 
     dossierTypes.value = tmp;
-  } catch (e) {
-    console.error('error getting action types', e);
+  } catch (error) {
+    console.error('error getting action types', error);
   }
 });
 </script>

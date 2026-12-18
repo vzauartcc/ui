@@ -6,7 +6,7 @@ import type {
 } from './feedback.types';
 
 export const feedbackService = {
-  getControllerList(): Promise<IFeedbackController[]> {
+  getControllerList(): Promise<Array<IFeedbackController>> {
     return zauApi.get('feedback/controllers').json();
   },
   getOwn(page = 1, limit = 1): Promise<IOwnFeedbackResponse> {
@@ -23,9 +23,9 @@ export const feedbackService = {
       .post('feedback/', {
         json: {
           controller: targetCid,
-          rating: rating,
-          position: position,
-          comments: comments,
+          rating,
+          position,
+          comments,
           anon: anonymous,
         },
       })
@@ -34,7 +34,7 @@ export const feedbackService = {
   getFeedback(page: number, limit: number): Promise<IOwnFeedbackResponse> {
     return zauApi.get(`feedback?page=${page}&limit=${limit}`).json();
   },
-  getUnapprovedFeedback(): Promise<IFeedback[]> {
+  getUnapprovedFeedback(): Promise<Array<IFeedback>> {
     return zauApi.get('feedback/unapproved').json();
   },
   approveFeedback(id: string) {

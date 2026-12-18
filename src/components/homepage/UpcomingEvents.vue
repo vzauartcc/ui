@@ -15,7 +15,7 @@ import { onMounted, ref } from 'vue';
 
 const s3Url = getS3Url();
 
-const events = ref<IEvent[] | null>(null);
+const events = ref<Array<IEvent> | null>(null);
 const userStore = useUserStore();
 const { user, isLoggedIn } = storeToRefs(userStore);
 
@@ -24,18 +24,22 @@ onMounted(async () => {
     const data = await eventService.getEvents();
 
     events.value = data;
-  } catch (e) {
-    console.error('error getting upcoming events', e);
+  } catch (error) {
+    console.error('error getting upcoming events', error);
   }
 });
 
 const eventButtonLabel = (event: IEvent) => {
-  if (!isLoggedIn.value || !user.value?.isMember) return 'More Info';
+  if (!isLoggedIn.value || !user.value?.isMember) {
+    return 'More Info';
+  }
 
   const cid = user.value.cid;
   const signups = event.signups;
 
-  if (!Array.isArray(signups)) return 'More Info & Sign Up';
+  if (!Array.isArray(signups)) {
+    return 'More Info & Sign Up';
+  }
 
   const signedUp = signups.some((signup) => signup.cid === cid);
 

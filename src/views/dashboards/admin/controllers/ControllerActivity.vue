@@ -53,13 +53,15 @@ const loadData = async (period?: number, year?: number) => {
     const data = await statsService.getActivity(period, year);
 
     activityData.value = data;
-  } catch (e) {
-    console.error('error getting controller activity', e);
+  } catch (error) {
+    console.error('error getting controller activity', error);
   }
 };
 
 const decrementPeriod = () => {
-  if (!activityData.value) return;
+  if (!activityData.value) {
+    return;
+  }
 
   if (activityData.value.activityPeriod === 1) {
     loadData(
@@ -76,7 +78,9 @@ const decrementPeriod = () => {
 };
 
 const incrementPeriod = () => {
-  if (!activityData.value) return;
+  if (!activityData.value) {
+    return;
+  }
 
   if (
     activityData.value.activityPeriod ===
@@ -125,7 +129,9 @@ const closeDelete = () => {
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const submitDelete = async () => {
-  if (!deleteData.value.confirmed) return;
+  if (!deleteData.value.confirmed) {
+    return;
+  }
   const controllerCid = deleteData.value.controller.cid;
   const reason = deleteData.value.reason;
   const controllerName = deleteData.value.controller.name;

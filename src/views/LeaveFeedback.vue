@@ -7,12 +7,8 @@ import { compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { useAsyncSubmit } from '@/composables/useAsyncSubmit';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import { storeToRefs } from 'pinia';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -37,7 +33,7 @@ const cid =
   (Array.isArray(route.params.cid) ? route.params.cid[0] : route.params.cid) ||
   '';
 
-const controllerList = ref<IFeedbackController[] | null>(null);
+const controllerList = ref<Array<IFeedbackController> | null>(null);
 
 const { isSubmitting, execute } = useAsyncSubmit();
 
@@ -68,13 +64,13 @@ onMounted(async () => {
     controllerList.value = data;
 
     initialValues.value.controller = data.find((c) => c.cid === +cid);
-  } catch (e) {
-    console.error('error getting controller list', e);
+  } catch (error) {
+    console.error('error getting controller list', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.controller) {
     errors.controller = [{ message: 'Controller is required' }];
@@ -90,7 +86,6 @@ const resolver = ({ values }: FormResolverOptions) => {
 
   if (!values.comments) {
     errors.comments = [{ message: 'A comment is required' }];
-  } else {
   }
 
   return {

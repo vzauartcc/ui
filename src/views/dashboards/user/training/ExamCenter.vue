@@ -13,18 +13,22 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Written Exam Center');
 
-const attempts = ref<IExamAttempt[] | null>(null);
+const attempts = ref<Array<IExamAttempt> | null>(null);
 
 const userStore = useUserStore();
 const { user } = storeToRefs(userStore);
 
 onMounted(async () => {
   try {
-    const data = await examService.getOwnExams(user.value!.cid);
+    if (!user.value) {
+      return;
+    }
+
+    const data = await examService.getOwnExams(user.value.cid);
 
     attempts.value = data;
-  } catch (e) {
-    console.error('error getting exams', e);
+  } catch (error) {
+    console.error('error getting exams', error);
   }
 });
 

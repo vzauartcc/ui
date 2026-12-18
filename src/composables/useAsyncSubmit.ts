@@ -17,7 +17,9 @@ export function useAsyncSubmit(
   const execute = async <T>(
     handler: () => Promise<T>,
   ): Promise<T | undefined> => {
-    if (isSubmitting.value) return;
+    if (isSubmitting.value) {
+      return;
+    }
     isSubmitting.value = true;
     options.onStart?.();
 
@@ -40,7 +42,9 @@ export function useAsyncSubmit(
 
   if (options.blockNavigation) {
     onBeforeRouteLeave(() => {
-      if (!navigationBlocked) return true;
+      if (!navigationBlocked) {
+        return true;
+      }
 
       return new Promise<boolean>((resolve) => {
         deferredNavigation = () => resolve(true);

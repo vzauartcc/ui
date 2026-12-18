@@ -9,7 +9,7 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Controllers');
 
-const controllers = ref<IController[] | null>(null);
+const controllers = ref<Array<IController> | null>(null);
 
 onMounted(async () => {
   getControllers();
@@ -20,8 +20,8 @@ const getControllers = async () => {
     const data = await controllerService.getControllers();
 
     controllers.value = [...data.home, ...data.visiting];
-  } catch (e) {
-    console.error('error getting controllers', e);
+  } catch (error) {
+    console.error('error getting controllers', error);
   }
 };
 </script>

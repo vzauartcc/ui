@@ -8,7 +8,7 @@ import DataTable from 'primevue/datatable';
 import Row from 'primevue/row';
 import { computed, ref } from 'vue';
 
-const props = defineProps<{ controllers: IController[] }>();
+const props = defineProps<{ controllers: Array<IController> }>();
 
 const visiting = computed(() => {
   return props.controllers.every((c) => c.vis === true);

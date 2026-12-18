@@ -1,4 +1,5 @@
-import ky, { isHTTPError, type AfterResponseState } from 'ky';
+import ky, { isHTTPError } from 'ky';
+import type { AfterResponseState } from 'ky';
 import { useUserStore } from '@/stores/user';
 import { toastError } from './toast';
 
@@ -16,7 +17,9 @@ function withParsableBody({ response }: AfterResponseState): Response | void {
     BODYLESS_STATUSES.has(response.status) ||
     response.headers.get('content-length') === '0';
 
-  if (!response.ok || !isBodyless) return;
+  if (!response.ok || !isBodyless) {
+    return;
+  }
 
   const headers = new Headers(response.headers);
   headers.delete('content-length');
@@ -36,7 +39,7 @@ export const zauApi = ky.create({
     limit: 3,
     methods: ['get'],
     statusCodes: [500, 502, 503, 504],
-    backoffLimit: 30000,
+    backoffLimit: 30_000,
   },
   hooks: {
     afterResponse: [withParsableBody],

@@ -10,7 +10,7 @@ import Dialog from 'primevue/dialog';
 import { onMounted, ref } from 'vue';
 
 useTitle('Downloads');
-const downloads = ref<IDownload[] | null>(null);
+const downloads = ref<Array<IDownload> | null>(null);
 
 onMounted(async () => {
   await loadDownloads();
@@ -21,8 +21,8 @@ const loadDownloads = async () => {
     const data = await filesService.getDownloads();
 
     downloads.value = data;
-  } catch (e) {
-    console.error('error getting downloads', e);
+  } catch (error) {
+    console.error('error getting downloads', error);
   }
 };
 
@@ -41,7 +41,9 @@ const closeDelete = () => {
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const deleteDownload = async () => {
-  if (!deleteData.value) return;
+  if (!deleteData.value) {
+    return;
+  }
   const downloadId = deleteData.value._id;
   const downloadName = deleteData.value.name;
 

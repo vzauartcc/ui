@@ -15,8 +15,8 @@ import { onMounted, ref } from 'vue';
 useTitle('Downloads');
 
 interface Downloads {
-  sectorFiles: IDownload[];
-  training: IDownload[];
+  sectorFiles: Array<IDownload>;
+  training: Array<IDownload>;
 }
 
 const downloads = ref<Downloads | null>(null);
@@ -29,8 +29,8 @@ onMounted(async () => {
       sectorFiles: data.filter((d) => d.category === 'sectorFiles'),
       training: data.filter((d) => d.category === 'training'),
     };
-  } catch (e) {
-    console.error('error getting downloads', e);
+  } catch (error) {
+    console.error('error getting downloads', error);
   }
 });
 </script>

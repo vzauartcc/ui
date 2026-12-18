@@ -10,7 +10,7 @@ import Dialog from 'primevue/dialog';
 import { onMounted, ref } from 'vue';
 
 useTitle('Documents');
-const documents = ref<IDocument[] | null>(null);
+const documents = ref<Array<IDocument> | null>(null);
 
 onMounted(async () => {
   await loadDocuments();
@@ -21,8 +21,8 @@ const loadDocuments = async () => {
     const data = await filesService.getDocuments();
 
     documents.value = data;
-  } catch (e) {
-    console.error('error getting documents', e);
+  } catch (error) {
+    console.error('error getting documents', error);
   }
 };
 
@@ -41,7 +41,9 @@ const closeDelete = () => {
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const deleteDocument = async () => {
-  if (!deleteData.value) return;
+  if (!deleteData.value) {
+    return;
+  }
   const documentId = deleteData.value._id;
   const documentName = deleteData.value.name;
 

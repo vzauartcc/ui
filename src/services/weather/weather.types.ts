@@ -13,7 +13,7 @@ export interface IMetar {
   wind?: IWind;
   visibility?: IVisibility;
   verticalVisibility?: number;
-  clouds?: ICloud[];
+  clouds?: Array<ICloud>;
   hour?: number;
 }
 

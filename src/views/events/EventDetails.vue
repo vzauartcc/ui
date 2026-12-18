@@ -87,17 +87,26 @@ const getEvent = async () => {
         del: 13,
       };
 
-      return order[v1]! < order[v2]! ? -1 : order[v1]! > order[v2]! ? 1 : 0;
+      const first = order[v1];
+      const second = order[v2];
+
+      if (first === undefined || second === undefined) {
+        return 0;
+      }
+
+      return first < second ? -1 : first > second ? 1 : 0;
     });
 
     positions.value = posData;
-  } catch (e) {
-    console.error('error getting event data', e);
+  } catch (error) {
+    console.error('error getting event data', error);
   }
 };
 
 const removeSignup = async () => {
-  if (!eventData.value) return;
+  if (!eventData.value) {
+    return;
+  }
   const url = eventData.value.url;
 
   await executeRemoveSignup(async () => {
@@ -110,7 +119,9 @@ const removeSignup = async () => {
 };
 
 const isEventInPast = () => {
-  if (!eventData.value) return false;
+  if (!eventData.value) {
+    return false;
+  }
 
   return Date.now() > new Date(eventData.value.eventEnd).getTime();
 };

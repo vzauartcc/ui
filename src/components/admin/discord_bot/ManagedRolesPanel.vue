@@ -17,7 +17,10 @@ import InputText from 'primevue/inputtext';
 import Select from 'primevue/select';
 import { computed, ref } from 'vue';
 
-const props = defineProps<{ config: IBotConfig; allRoles: IDiscordRole[] }>();
+const props = defineProps<{
+  config: IBotConfig;
+  allRoles: Array<IDiscordRole>;
+}>();
 const emit = defineEmits(['update:config']);
 
 const localConfig = computed({
@@ -52,7 +55,9 @@ const closeEditRole = () => {
   editRoleVisible.value = false;
 };
 const saveEditRole = () => {
-  if (editRoleData.value.key === '' || editRoleData.value.roleId === '') return;
+  if (editRoleData.value.key === '' || editRoleData.value.roleId === '') {
+    return;
+  }
 
   const updatedVal = { ...localConfig.value };
   if (editRoleData.value.index < 0) {

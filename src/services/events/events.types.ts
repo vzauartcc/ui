@@ -9,13 +9,13 @@ export interface IEvent {
   eventStart: Date | string; // ISO date
   eventEnd: Date | string; // ISO date
   requiresEventEndorsement: boolean;
-  positions: IPosition[];
-  signups: ISignup[];
+  positions: Array<IPosition>;
+  signups: Array<ISignup>;
 }
 
 export interface IEventArchive {
   amount: number;
-  events: IEvent[];
+  events: Array<IEvent>;
 }
 
 export interface IPosition {
@@ -26,21 +26,22 @@ export interface IPosition {
   createdAt: string; // ISO date
   updatedAt: string; // ISO date
   user: IController | null;
-  takenBy?: number;
+  // `null` clears an assignment; the Unassigned option selects it.
+  takenBy?: number | null;
 }
 
 export interface ISignup {
   _id: string;
   cid: number;
-  requests: string[];
+  requests: Array<string>;
   user: IController;
   createdAt: string; // ISO date
   updatedAt: string; // ISO date
 }
 
 export interface IPositions extends IEvent {
-  positions: IPosition[];
-  signups: ISignup[];
+  positions: Array<IPosition>;
+  signups: Array<ISignup>;
   open: boolean;
   submitted: boolean;
 }

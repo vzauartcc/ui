@@ -6,7 +6,7 @@ import type {
 } from './online.types';
 
 export const onlineService = {
-  getControllers(): Promise<IOnlineController[]> {
+  getControllers(): Promise<Array<IOnlineController>> {
     return zauApi
       .get('online/atc', {
         context: {
@@ -15,7 +15,7 @@ export const onlineService = {
       })
       .json();
   },
-  getPilots(): Promise<IOnlinePilot[]> {
+  getPilots(): Promise<Array<IOnlinePilot>> {
     return zauApi.get('online/pilots', { context: { silent: true } }).json();
   },
   getTop(): Promise<ITopControllers> {

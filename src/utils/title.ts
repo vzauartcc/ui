@@ -1,10 +1,10 @@
 import { isRef, watch } from 'vue';
 
-export function useTitle(title: string) {
-  const updateTitle = (val: string | null) => {
-    document.title = val ? `${val} | Chicago ARTCC` : 'Chicago ARTCC';
-  };
+function updateTitle(val: string | null) {
+  document.title = val ? `${val} | Chicago ARTCC` : 'Chicago ARTCC';
+}
 
+export function useTitle(title: string) {
   if (isRef(title)) {
     watch(title, (newVal: string | null) => updateTitle(newVal), {
       immediate: true,

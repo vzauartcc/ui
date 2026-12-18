@@ -7,15 +7,15 @@ import DataTable from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
 
-const controllers = ref<IOnlineController[] | null>(null);
+const controllers = ref<Array<IOnlineController> | null>(null);
 
 onMounted(async () => {
   try {
     const data = await onlineService.getControllers();
 
     controllers.value = data;
-  } catch (e) {
-    console.error('error getting online controllers', e);
+  } catch (error) {
+    console.error('error getting online controllers', error);
   }
 });
 </script>

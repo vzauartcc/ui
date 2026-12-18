@@ -16,7 +16,7 @@ import { ref } from 'vue';
 
 const props = withDefaults(
   defineProps<{
-    waitlist: ITrainingWaitlist[];
+    waitlist: Array<ITrainingWaitlist>;
     showStats?: boolean;
   }>(),
   { showStats: false },
@@ -55,7 +55,7 @@ const doDelete = async () => {
   });
 };
 
-const reduceAvailability = (availability: string[]) => {
+const reduceAvailability = (availability: Array<string>) => {
   let retval = [...availability];
   if (
     availability.includes('Weekday Afternoons') &&
@@ -108,13 +108,17 @@ const reduceAvailability = (availability: string[]) => {
 };
 
 const countAssigned = () => {
-  if (props.waitlist.length === 0) return 0;
+  if (props.waitlist.length === 0) {
+    return 0;
+  }
 
   return props.waitlist.filter((x) => x.instructorCid !== -1).length;
 };
 
 const averageWaitTime = () => {
-  if (props.waitlist.length === 0) return 0;
+  if (props.waitlist.length === 0) {
+    return 0;
+  }
 
   const assignedDocs = props.waitlist.filter(
     (d) => d.instructorCid !== -1 && d.assignedDate,
@@ -138,7 +142,9 @@ const averageWaitTime = () => {
 };
 
 const longestWait = () => {
-  if (props.waitlist.length === 0) return '';
+  if (props.waitlist.length === 0) {
+    return '';
+  }
 
   const doc = props.waitlist
     .filter((w) => w.instructorCid === -1)
@@ -154,7 +160,9 @@ const longestWait = () => {
 };
 
 const busiestMilestone = () => {
-  if (props.waitlist.length === 0) return '';
+  if (props.waitlist.length === 0) {
+    return '';
+  }
 
   const certCodeCounts = props.waitlist.reduce(
     (acc: Record<string, number>, doc) => {
@@ -179,7 +187,9 @@ const busiestMilestone = () => {
 };
 
 const busiestInstructor = () => {
-  if (props.waitlist.length === 0) return '';
+  if (props.waitlist.length === 0) {
+    return '';
+  }
 
   const assignedDocs = props.waitlist.filter((doc) => doc.instructorCid !== -1);
 
@@ -209,7 +219,9 @@ const busiestInstructor = () => {
 };
 
 const averageInstructorLoad = () => {
-  if (props.waitlist.length === 0) return 0;
+  if (props.waitlist.length === 0) {
+    return 0;
+  }
 
   const assignedDocs = props.waitlist.filter((doc) => doc.instructorCid !== -1);
   const totalAssignedDocuments = assignedDocs.length;

@@ -11,13 +11,13 @@ import { computed, onMounted, ref } from 'vue';
 
 useTitle('Available Operating Initials');
 
-const available = ref<string[] | null>(null);
+const available = ref<Array<string> | null>(null);
 
 onMounted(async () => {
   try {
     const data = await controllerService.getTakenOperatingInitials();
 
-    const combinations: string[] = Array.from({ length: 676 });
+    const combinations: Array<string> = Array.from({ length: 676 });
     let index = 0;
 
     // Generate all possible operating initials.
@@ -29,23 +29,28 @@ onMounted(async () => {
 
     // Filter out initials not returned by API.
     available.value = combinations.filter((x) => !data.includes(x));
-  } catch (e) {
-    console.error('error getting operating initials', e);
+  } catch (error) {
+    console.error('error getting operating initials', error);
   }
 });
 
 const groupByLetter = computed(() => {
-  if (!available.value) return {};
+  if (!available.value) {
+    return {};
+  }
 
-  return available.value.reduce((acc: Record<string, string[]>, oi: string) => {
-    const letter = oi.charAt(0);
-    if (!acc[letter]) {
-      const tmp: string[] = [];
-      acc[letter] = tmp;
-    }
-    acc[letter].push(oi);
-    return acc;
-  }, {});
+  return available.value.reduce(
+    (acc: Record<string, Array<string>>, oi: string) => {
+      const letter = oi.charAt(0);
+      if (!acc[letter]) {
+        const tmp: Array<string> = [];
+        acc[letter] = tmp;
+      }
+      acc[letter].push(oi);
+      return acc;
+    },
+    {},
+  );
 });
 </script>
 

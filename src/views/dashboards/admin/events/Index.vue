@@ -12,7 +12,8 @@ import { Icon } from '@iconify/vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
+import DataTable from 'primevue/datatable';
+import type { DataTablePageEvent } from 'primevue/datatable';
 import Dialog from 'primevue/dialog';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
@@ -21,21 +22,23 @@ useTitle('Event Management');
 
 const userStore = useUserStore();
 
-const events = ref<IEvent[] | null>(null);
+const events = ref<Array<IEvent> | null>(null);
 
-const staffingRequests = ref<IStaffingRequest[] | null>(null);
+const staffingRequests = ref<Array<IStaffingRequest> | null>(null);
 const totalStaffingRequests = ref(0);
 const staffingRequestsLoading = ref(true);
 const lazyStaffingRequestParams = ref({ page: 1, limit: 10 });
 
-const pastEvents = ref<IEvent[] | null>(null);
+const pastEvents = ref<Array<IEvent> | null>(null);
 const totalPast = ref(0);
 const archiveLoading = ref(true);
 const lazyPastParams = ref({ page: 1, limit: 10 });
 
 onMounted(async () => {
   loadLazyArchive();
-  if (userStore.isEventsTeam) loadLazyStaffingRequests();
+  if (userStore.isEventsTeam) {
+    loadLazyStaffingRequests();
+  }
   loadEvents();
 });
 
@@ -44,8 +47,8 @@ const loadEvents = async () => {
     const data = await eventService.getEvents();
 
     events.value = data;
-  } catch (e) {
-    console.error('error getting upcoming events', e);
+  } catch (error) {
+    console.error('error getting upcoming events', error);
   }
 };
 
@@ -60,8 +63,8 @@ const loadLazyArchive = async () => {
 
     pastEvents.value = data.events;
     totalPast.value = data.amount;
-  } catch (e) {
-    console.error('error getting past events', e);
+  } catch (error) {
+    console.error('error getting past events', error);
   } finally {
     archiveLoading.value = false;
   }
@@ -85,8 +88,8 @@ const loadLazyStaffingRequests = async () => {
 
     staffingRequests.value = data.requests;
     totalStaffingRequests.value = data.amount;
-  } catch (e) {
-    console.error('error getting staffing requests', e);
+  } catch (error) {
+    console.error('error getting staffing requests', error);
   } finally {
     staffingRequestsLoading.value = false;
   }
@@ -116,7 +119,9 @@ const { isSubmitting: isDeletingStaffing, execute: executeDeleteStaffing } =
   useAsyncSubmit();
 
 const deleteEvent = async () => {
-  if (!eventDeleteData.value) return;
+  if (!eventDeleteData.value) {
+    return;
+  }
   const url = eventDeleteData.value.url;
 
   await executeDeleteEvent(async () => {
@@ -141,7 +146,9 @@ const closeStaffingDelete = () => {
 };
 
 const deleteStaffingRequest = async () => {
-  if (!staffingDeleteData.value) return;
+  if (!staffingDeleteData.value) {
+    return;
+  }
   const id = staffingDeleteData.value._id;
 
   await executeDeleteStaffing(async () => {
@@ -155,7 +162,9 @@ const deleteStaffingRequest = async () => {
 };
 
 const isInPast = (date?: Date | string) => {
-  if (!date) return false;
+  if (!date) {
+    return false;
+  }
 
   return Date.now() > new Date(date).getTime();
 };
