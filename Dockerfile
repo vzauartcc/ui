@@ -3,6 +3,8 @@ FROM node:26-alpine AS builder
 
 WORKDIR /usr/src/app
 
+ARG APP_VERSION
+
 # Install dependencies (leveraging Docker layer caching)
 COPY package*.json ./
 RUN npm ci
@@ -10,6 +12,7 @@ RUN npm ci
 # Copy rest of source code and build
 COPY . .
 
+ENV APP_VERSION=${APP_VERSION}
 RUN npm run build
 
 # Step 2: PRODUCTION/SERVE
