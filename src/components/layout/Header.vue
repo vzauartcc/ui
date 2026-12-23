@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import NotificationsPanel from '@/components/NotificationsPanel.vue';
-import { useAuth } from '@/composables/useAuth';
+import VatsimLoginConsentDialog from '@/components/VatsimLoginConsentDialog.vue';
 import { notificationService } from '@/services/notification/notification.service';
 import type { INotificationResponse } from '@/services/notification/notification.types';
 import { useUserStore } from '@/stores/user';
@@ -13,11 +13,9 @@ import Menubar from 'primevue/menubar';
 import Popover from 'primevue/popover';
 import { computed, onMounted, ref, useTemplateRef } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
-import { useRoute } from 'vue-router';
 
 const s3Url = getS3Url();
 
-const route = useRoute();
 const isDark = ref(document.documentElement.classList.contains('app-dark'));
 const userStore = useUserStore();
 const { user, isLoggedIn } = storeToRefs(userStore);
@@ -25,7 +23,7 @@ const notificationPopover = useTemplateRef<
   InstanceType<typeof Popover> & ComponentPublicInstance
 >('notificationPopover');
 const notifications = ref<INotificationResponse | null>(null);
-const { loginWithVatsim } = useAuth();
+const loginConsentVisible = ref(false);
 
 const items = [
   {
@@ -179,7 +177,7 @@ const toggleUserMenu = (event: MouseEvent) => {
 };
 
 const login = () => {
-  loginWithVatsim(route.path);
+  loginConsentVisible.value = true;
 };
 </script>
 
@@ -298,6 +296,7 @@ const login = () => {
       </template>
     </Menubar>
   </header>
+  <VatsimLoginConsentDialog v-model:visible="loginConsentVisible" />
   <Popover
     v-if="notifications"
     ref="notificationPopover"
