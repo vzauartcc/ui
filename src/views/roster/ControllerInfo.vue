@@ -32,7 +32,13 @@ onMounted(async () => {
     const data = await controllerService.getUser(cid);
 
     useTitle(data.name);
-    user.value = data;
+    user.value = {
+      ...data,
+      roles: [...data.roles].sort((a, b) => a.order - b.order),
+      certifications: [...data.certifications].sort(
+        (a, b) => b.order - a.order,
+      ),
+    };
   } catch (error) {
     console.error('error getting user details', error);
   }
