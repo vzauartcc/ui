@@ -9,6 +9,7 @@ import type {
 import { useUserStore } from '@/stores/user';
 import { dateAsMMDD } from '@/utils/date';
 import { capitalize, secToHHMM } from '@/utils/text';
+import { ratingShort } from '@/utils/ratings';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
@@ -23,9 +24,11 @@ import FloatLabel from 'primevue/floatlabel';
 import IconField from 'primevue/iconfield';
 import InputIcon from 'primevue/inputicon';
 import InputText from 'primevue/inputtext';
+import MultiSelect from 'primevue/multiselect';
 import ProgressSpinner from 'primevue/progressspinner';
+import Select from 'primevue/select';
 import Textarea from 'primevue/textarea';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 
 useTitle('Controller Activity');
 
@@ -34,6 +37,49 @@ const userStore = useUserStore();
 const activityData = ref<IActivityResponse | null>(null);
 const filters = ref({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
+  activeStatus: { value: null, matchMode: FilterMatchMode.IN },
+  rating: { value: null, matchMode: FilterMatchMode.IN },
+  visStatus: { value: null, matchMode: FilterMatchMode.EQUALS },
+});
+
+const activeFilterOptions = [
+  { name: 'Active', value: 'active' },
+  { name: 'Inactive', value: 'inactive' },
+  { name: 'Exempt', value: 'exempt' },
+];
+
+const ratingFilterOptions = ratingShort.map((rating, i) => ({
+  name: rating,
+  value: i + 1,
+}));
+
+const visFilterOptions = [
+  { name: 'Home', value: 'home' },
+  { name: 'Visiting', value: 'visiting' },
+];
+
+const activityStatus = (controller: IControllerActivity): string => {
+  if (controller.protected || controller.exempt) {
+    return 'exempt';
+  }
+  return controller.tooLow ? 'inactive' : 'active';
+};
+
+interface IActivityRow extends IControllerActivity {
+  activeStatus: string;
+  visStatus: string;
+}
+
+const tableRows = computed<Array<IActivityRow>>(() => {
+  if (!activityData.value) {
+    return [];
+  }
+
+  return activityData.value.activity.map((controller) => ({
+    ...controller,
+    activeStatus: activityStatus(controller),
+    visStatus: controller.vis ? 'visiting' : 'home',
+  }));
 });
 
 onMounted(async () => {
@@ -156,12 +202,12 @@ const submitDelete = async () => {
   <Card v-else>
     <template #title>Controller Activity Report</template>
     <template #content>
-      <!-- @TODO: maybe add filtering of columns for like active, rating, home/vis. -->
       <DataTable
-        v-model:value="activityData.activity"
+        :value="tableRows"
         stripedRows
         size="small"
         :globalFilterFields="['name', 'cid', 'oi']"
+        filterDisplay="menu"
         v-model:filters="filters">
         <template #header>
           <div class="flex justify-end">
@@ -215,7 +261,21 @@ const submitDelete = async () => {
         <template #empty>
           <p>There is no activity data at this time.</p>
         </template>
-        <Column field="tooLow" header="Active?" sortable>
+        <Column
+          field="activeStatus"
+          header="Active?"
+          sortable
+          :showFilterMatchModes="false">
+          <template #filter="{ filterModel }">
+            <MultiSelect
+              v-model="filterModel.value"
+              :options="activeFilterOptions"
+              optionLabel="name"
+              optionValue="value"
+              placeholder="Select Status"
+              :maxSelectedLabels="2"
+              display="chip" />
+          </template>
           <template #body="{ data }">
             <span
               class="text-primary"
@@ -245,22 +305,54 @@ const submitDelete = async () => {
         </Column>
         <Column field="name" header="Controller" sortable>
           <template #body="{ data }">
-            <div class="flex justify-between">
-              <span>
-                {{ data.name }}
-              </span>
-              <span
-                v-tooltip.top="
-                  data.vis ? 'Visiting Controller' : 'Home Controller'
-                ">
-                <Icon
-                  class="no-pointer"
-                  :icon="data.vis ? 'heroicons:briefcase' : 'heroicons:home'" />
-              </span>
-            </div>
+            <router-link :to="`/controllers/${data.cid}`">
+              {{ data.name }}
+            </router-link>
           </template>
         </Column>
-        <Column field="rating" header="Rating" sortable>
+        <Column
+          field="visStatus"
+          header=""
+          bodyClass="w-min"
+          class="w-min"
+          sortable
+          :showFilterMatchModes="false">
+          <template #filter="{ filterModel }">
+            <Select
+              v-model="filterModel.value"
+              :options="visFilterOptions"
+              optionLabel="name"
+              optionValue="value"
+              placeholder="Select Type" />
+          </template>
+          <template #body="{ data }">
+            <span
+              class="inline-flex"
+              v-tooltip.top="
+                data.vis ? 'Visiting Controller' : 'Home Controller'
+              ">
+              <Icon
+                class="no-pointer"
+                :icon="data.vis ? 'heroicons:briefcase' : 'heroicons:home'" />
+            </span>
+          </template>
+        </Column>
+        <Column
+          field="rating"
+          header="Rating"
+          sortable
+          :showFilterMatchModes="false">
+          <template #filter="{ filterModel }">
+            <MultiSelect
+              v-model="filterModel.value"
+              :options="ratingFilterOptions"
+              optionLabel="name"
+              optionValue="value"
+              placeholder="Select Rating"
+              :maxSelectedLabels="3"
+              display="chip"
+              filter />
+          </template>
           <template #body="{ data }">
             {{ data.ratingShort }}
           </template>
