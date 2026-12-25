@@ -7,8 +7,8 @@ async function redirectTo(start: () => Promise<string>): Promise<boolean> {
   try {
     window.location.href = await start();
     return true;
-  } catch (e) {
-    console.error('failed to start oauth flow', e);
+  } catch (error) {
+    console.error('failed to start oauth flow', error);
     toastError('Error Starting Login!', 'Please try again later.');
     return false;
   }
@@ -36,13 +36,8 @@ export async function startDiscordLogin(): Promise<boolean> {
 }
 
 export function useAuth() {
-  const loginWithVatsim = (currentPath: string) => {
-    return startVatsimLogin(currentPath);
+  return {
+    loginWithVatsim: startVatsimLogin,
+    loginWithDiscord: startDiscordLogin,
   };
-
-  const loginWithDiscord = () => {
-    return startDiscordLogin();
-  };
-
-  return { loginWithVatsim, loginWithDiscord };
 }

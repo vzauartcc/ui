@@ -7,12 +7,11 @@ import type { IExam, IQuestion } from '@/services/exam/exam.types';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
-import {
-  Form,
-  FormField,
-  type FormInstance,
-  type FormResolverOptions,
-  type FormSubmitEvent,
+import { Form, FormField } from '@primevue/forms';
+import type {
+  FormInstance,
+  FormResolverOptions,
+  FormSubmitEvent,
 } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -51,14 +50,14 @@ const loading = ref(true);
 
 const { isSubmitting, execute } = useAsyncSubmit();
 
-const milestones = ref<ICertification[]>([]);
+const milestones = ref<Array<ICertification>>([]);
 
 const formRef = useTemplateRef<FormInstance>('formRef');
 const initialValues = ref({
   _id: '',
   title: '',
   description: '',
-  questions: [] as IQuestion[],
+  questions: [] as Array<IQuestion>,
   certCode: '',
   isActive: true,
 });
@@ -73,7 +72,7 @@ const questionDialog = ref<Partial<IQuestion> & { id: number }>({
     { ...defaultOption },
     { ...defaultOption },
     { ...defaultOption },
-  ] as IOption[],
+  ] as Array<IOption>,
   id: -1,
 });
 
@@ -82,8 +81,8 @@ onMounted(async () => {
     const data = await controllerService.getCertifications();
 
     milestones.value = data;
-  } catch (e) {
-    console.error('error getting milestones', e);
+  } catch (error) {
+    console.error('error getting milestones', error);
   }
 
   if (!id) {
@@ -106,15 +105,15 @@ onMounted(async () => {
     loading.value = false;
 
     useTitle(`Edit Exam - ${initialValues.value.title}`);
-  } catch (e) {
-    console.error('error getting exam details', e);
+  } catch (error) {
+    console.error('error getting exam details', error);
   }
 });
 
 const resolver = ({
   values,
 }: FormResolverOptions & { values: Partial<IExam> }) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (values.title === undefined) {
     errors.title = [{ message: 'Title is required.' }];
@@ -138,21 +137,28 @@ const resolver = ({
   };
 };
 
+const currentOptions = () => questionDialog.value.options ?? [];
+
+// PrimeVue keeps array field values on the field state, not on `values`.
+const currentQuestions = (): Array<IQuestion> =>
+  (formRef.value?.states.questions?.value as Array<IQuestion> | undefined) ??
+  [];
+
 const removeOption = (index: number) => {
-  const tmp: IOption[] = [];
-  for (let i = 0; i < questionDialog.value.options!.length; i++) {
+  const tmp: Array<IOption> = [];
+  for (const [i, option] of currentOptions().entries()) {
     if (i === index) {
       continue;
     }
 
-    tmp.push(questionDialog.value.options![i]!);
+    tmp.push(option);
   }
 
   questionDialog.value.options = tmp;
 };
 
 const addOption = () => {
-  questionDialog.value.options!.push(defaultOption);
+  questionDialog.value.options = [...currentOptions(), defaultOption];
 };
 
 const setTrueFalse = () => {
@@ -175,18 +181,26 @@ const saveQuestion = (doAnother: boolean) => {
     return;
   }
 
-  questionDialog.value.options = questionDialog.value.options!.filter(
-    (o) => o.text !== '',
-  );
+  questionDialog.value.options = currentOptions().filter((o) => o.text !== '');
+
+  const questions = formRef.value.states.questions;
+  const items = currentQuestions();
+
+  if (!questions) {
+    return;
+  }
+
+  // The dialog only edits a subset of `IQuestion`; the rest is server-owned.
+  const question = questionDialog.value as IQuestion;
 
   if (questionDialog.value.id !== -1) {
-    formRef.value.states.questions!.value[questionDialog.value.id] =
-      questionDialog.value;
+    items[questionDialog.value.id] = question;
   } else {
-    questionDialog.value.options = questionDialog.value.options.map(
-      ({ _id, ...o }) => ({ _id: '', ...o }),
-    );
-    formRef.value.states.questions!.value.push({ ...questionDialog.value });
+    questionDialog.value.options = currentOptions().map(({ _id, ...o }) => ({
+      _id: '',
+      ...o,
+    }));
+    items.push(question);
   }
 
   questionDialog.value = {
@@ -226,22 +240,26 @@ const closeDialog = () => {
 };
 
 const deleteQuestion = (index: number) => {
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
 
-  const currentQuestions = [
-    ...(formRef.value.states.questions!.value as IQuestion[]),
-  ];
+  const remaining = [...currentQuestions()];
 
-  currentQuestions.splice(index, 1);
+  remaining.splice(index, 1);
 
-  formRef.value.setFieldValue('questions', currentQuestions);
+  formRef.value.setFieldValue('questions', remaining);
 };
 
 const editQuestion = (index: number) => {
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
 
-  const data = formRef.value.states.questions!.value[index];
-  if (!data) return;
+  const data = currentQuestions()[index];
+  if (!data) {
+    return;
+  }
 
   questionDialog.value = {
     _id: data._id,
@@ -255,7 +273,9 @@ const editQuestion = (index: number) => {
 };
 
 const saveExam = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 

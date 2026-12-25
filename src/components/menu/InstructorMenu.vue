@@ -6,7 +6,7 @@ import { computed, ref } from 'vue';
 
 const userStore = useUserStore();
 
-const items = ref<MenuItem[]>([
+const items = ref<Array<MenuItem>>([
   {
     key: 'dashboard',
     label: 'Dashboard',
@@ -65,18 +65,20 @@ const items = ref<MenuItem[]>([
 ]);
 
 const filteredItems = computed(() => {
-  const filterMenu = (menuList: MenuItem[]): MenuItem[] => {
-    return menuList
-      .filter((item: MenuItem) => userStore.hasRoles(item.requiredRoles))
-      .map((item: MenuItem) => {
-        if (item.items) {
-          return {
-            ...item,
-            items: filterMenu(item.items),
-          };
-        }
-        return item;
-      });
+  const filterMenu = (menuList: Array<MenuItem>): Array<MenuItem> => {
+    const visible: Array<MenuItem> = [];
+
+    for (const item of menuList) {
+      if (!userStore.hasRoles(item.requiredRoles)) {
+        continue;
+      }
+
+      visible.push(
+        item.items ? { ...item, items: filterMenu(item.items) } : item,
+      );
+    }
+
+    return visible;
   };
 
   return filterMenu(items.value);

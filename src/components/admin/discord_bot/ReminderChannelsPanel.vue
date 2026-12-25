@@ -18,7 +18,7 @@ import { computed, ref } from 'vue';
 
 const props = defineProps<{
   config: IBotConfig;
-  allChannels: IDiscordChannel[];
+  allChannels: Array<IDiscordChannel>;
 }>();
 const emit = defineEmits(['update:config']);
 
@@ -70,8 +70,9 @@ const saveReminderChannel = () => {
   if (
     editReminderChannelData.value.channelId === '' ||
     editReminderChannelData.value.message === ''
-  )
+  ) {
     return;
+  }
 
   const updatedObj = { ...localConfig.value };
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import NotificationsPanel from '@/components/NotificationsPanel.vue';
-import { useAuth } from '@/composables/useAuth';
+import VatsimLoginConsentDialog from '@/components/VatsimLoginConsentDialog.vue';
 import { notificationService } from '@/services/notification/notification.service';
 import type { INotificationResponse } from '@/services/notification/notification.types';
 import { useUserStore } from '@/stores/user';
@@ -11,18 +11,11 @@ import Badge from 'primevue/badge';
 import Menu from 'primevue/menu';
 import Menubar from 'primevue/menubar';
 import Popover from 'primevue/popover';
-import {
-  computed,
-  onMounted,
-  ref,
-  useTemplateRef,
-  type ComponentPublicInstance,
-} from 'vue';
-import { useRoute } from 'vue-router';
+import { computed, onMounted, ref, useTemplateRef } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 
 const s3Url = getS3Url();
 
-const route = useRoute();
 const isDark = ref(document.documentElement.classList.contains('app-dark'));
 const userStore = useUserStore();
 const { user, isLoggedIn } = storeToRefs(userStore);
@@ -30,7 +23,7 @@ const notificationPopover = useTemplateRef<
   InstanceType<typeof Popover> & ComponentPublicInstance
 >('notificationPopover');
 const notifications = ref<INotificationResponse | null>(null);
-const { loginWithVatsim } = useAuth();
+const loginConsentVisible = ref(false);
 
 const items = [
   {
@@ -153,14 +146,18 @@ const toggleTheme = () => {
 };
 
 const showNotifications = (event: MouseEvent) => {
-  if (!notificationPopover.value) return;
+  if (!notificationPopover.value) {
+    return;
+  }
 
   notificationPopover.value.toggle(event);
 };
 
 const getNotifications = async () => {
   try {
-    if (!isLoggedIn.value) return;
+    if (!isLoggedIn.value) {
+      return;
+    }
 
     const data = await notificationService.getNotifications();
 
@@ -168,8 +165,8 @@ const getNotifications = async () => {
     const unread = data.notif.filter((n) => n.read === false);
 
     notifications.value = { ...data, notif: [...unread, ...read] };
-  } catch (e) {
-    console.error('error getting notifications', e);
+  } catch (error) {
+    console.error('error getting notifications', error);
   }
 };
 
@@ -180,7 +177,7 @@ const toggleUserMenu = (event: MouseEvent) => {
 };
 
 const login = () => {
-  loginWithVatsim(route.path);
+  loginConsentVisible.value = true;
 };
 </script>
 
@@ -299,6 +296,7 @@ const login = () => {
       </template>
     </Menubar>
   </header>
+  <VatsimLoginConsentDialog v-model:visible="loginConsentVisible" />
   <Popover
     v-if="notifications"
     ref="notificationPopover"

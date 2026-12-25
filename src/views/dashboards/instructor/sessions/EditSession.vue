@@ -26,19 +26,21 @@ const id = Array.isArray(route.params.id)
   ? route.params.id[0]
   : route.params.id;
 
-const milestones = ref<ITrainingMilestone[]>([]);
-const controllers = ref<IFeedbackController[]>([]);
+const milestones = ref<Array<ITrainingMilestone>>([]);
+const controllers = ref<Array<IFeedbackController>>([]);
 
 onMounted(async () => {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   try {
     const data = await trainingService.getMilestones();
 
     milestones.value = data.milestones.filter(
       (m) => m.type === 'session' && m.isActive,
     );
-  } catch (e) {
-    console.error('error getting milestones', e);
+  } catch (error) {
+    console.error('error getting milestones', error);
   }
 
   try {
@@ -58,8 +60,8 @@ onMounted(async () => {
         cid: data.student.cid,
       },
     ];
-  } catch (e) {
-    console.error('error getting session details', e);
+  } catch (error) {
+    console.error('error getting session details', error);
   }
 });
 
@@ -67,9 +69,15 @@ const persistSession = async (
   type: 'save' | 'submit',
   data: Partial<ITrainingSession>,
 ) => {
+  const currentSession = session.value;
+
+  if (!currentSession) {
+    return;
+  }
+
   await execute(async () => {
     if (type === 'submit') {
-      await trainingService.submitSessionEdit(session.value!._id, data);
+      await trainingService.submitSessionEdit(currentSession._id, data);
 
       router.push('/ins/sessions');
       toastSuccess(
@@ -77,7 +85,7 @@ const persistSession = async (
         'Successfully submitted session to VATUSA.',
       );
     } else {
-      await trainingService.saveSessionEdit(session.value!._id, data);
+      await trainingService.saveSessionEdit(currentSession._id, data);
 
       router.push('/ins/sessions');
       toastSuccess('Session Saved!', 'Successfully saved session notes.');

@@ -10,12 +10,8 @@ import { useUserStore } from '@/stores/user';
 import { localToUTC, roundToNearest15Minutes, utcToLocal } from '@/utils/date';
 import { compileUsersName } from '@/utils/text';
 import { toastError } from '@/utils/toast';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import { storeToRefs } from 'pinia';
 import Button from 'primevue/button';
 import DatePicker from 'primevue/datepicker';
@@ -29,8 +25,8 @@ import Textarea from 'primevue/textarea';
 import { ref } from 'vue';
 
 const props = defineProps<{
-  controllers: IFeedbackController[];
-  milestones: ITrainingMilestone[];
+  controllers: Array<IFeedbackController>;
+  milestones: Array<ITrainingMilestone>;
   edit: ITrainingSession | null;
 }>();
 const emit = defineEmits(['finishSession']);
@@ -90,7 +86,7 @@ const otsOptions = ref(['No OTS', 'OTS Pass', 'OTS Fail', 'Recommend for OTS']);
 const resolver = ({
   values,
 }: FormResolverOptions & { values: Partial<ITrainingSession> }) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (values.studentCid === undefined) {
     errors.studentCid = [{ message: 'Student is required.' }];
@@ -186,7 +182,9 @@ const submitSession = async (event: FormSubmitEvent) => {
 };
 
 const maxEndTime = (startTime?: string | Date) => {
-  if (!startTime) return new Date();
+  if (!startTime) {
+    return new Date();
+  }
 
   const start = new Date(startTime);
   const maxDate = new Date(start.getTime() + 1000 * 60 * 60 * 10);

@@ -37,17 +37,17 @@ const slug =
     ? route.params.slug[0]
     : route.params.slug) || '';
 
-const certifications = ref<ICertification[]>([]);
+const certifications = ref<Array<ICertification>>([]);
 const eventData = ref<IPositions | null>(null);
-const controllers = ref<IFeedbackController[]>([]);
+const controllers = ref<Array<IFeedbackController>>([]);
 
 onMounted(async () => {
   try {
     const data = await controllerService.getCertifications();
 
     certifications.value = data;
-  } catch (e) {
-    console.error('error getting certifications', e);
+  } catch (error) {
+    console.error('error getting certifications', error);
   }
 
   getEventData();
@@ -56,13 +56,15 @@ onMounted(async () => {
     const data = await feedbackService.getControllerList();
 
     controllers.value = data;
-  } catch (e) {
-    console.error('error getting controllers', e);
+  } catch (error) {
+    console.error('error getting controllers', error);
   }
 });
 
 const signupData = computed(() => {
-  if (!eventData.value) return [];
+  if (!eventData.value) {
+    return [];
+  }
   const list = eventData.value.signups.map((s) => ({
     ...s,
     name: s.user.name,
@@ -75,7 +77,7 @@ const assignedCids = computed(
     new Set(
       (eventData.value?.positions ?? [])
         .map((p) => p.takenBy)
-        .filter((cid): cid is number => cid != null),
+        .filter((cid): cid is number => cid !== null && cid !== undefined),
     ),
 );
 
@@ -84,8 +86,8 @@ const getEventData = async () => {
     const data = await eventService.getPositionData(slug);
 
     eventData.value = data;
-  } catch (e) {
-    console.error('error getting event data', e);
+  } catch (error) {
+    console.error('error getting event data', error);
   }
 };
 
@@ -104,7 +106,9 @@ const { isSubmitting: isDeletingSignup, execute: executeDeleteSignup } =
   useAsyncSubmit();
 
 const deleteSignup = async () => {
-  if (!deleteSignupData.value) return;
+  if (!deleteSignupData.value) {
+    return;
+  }
   const data = deleteSignupData.value;
 
   await executeDeleteSignup(async () => {
@@ -122,7 +126,9 @@ const { isSubmitting: isSavingManualSignup, execute: executeSaveManualSignup } =
   useAsyncSubmit();
 
 const saveManualSignup = async () => {
-  if (manualSignupData.value.cid < 1) return;
+  if (manualSignupData.value.cid < 1) {
+    return;
+  }
 
   await executeSaveManualSignup(async () => {
     await eventService.manuallySignUp(slug, manualSignupData.value.cid);
@@ -150,14 +156,22 @@ const duplicatedAssignments = computed(() => {
   const counts = new Map<number, number>();
 
   for (const position of eventData.value?.positions ?? []) {
-    if (!position.takenBy) continue;
+    if (!position.takenBy) {
+      continue;
+    }
 
     counts.set(position.takenBy, (counts.get(position.takenBy) ?? 0) + 1);
   }
 
-  return new Set(
-    [...counts].filter(([, count]) => count > 1).map(([cid]) => cid),
-  );
+  const duplicated = new Set<number>();
+
+  for (const [cid, count] of counts) {
+    if (count > 1) {
+      duplicated.add(cid);
+    }
+  }
+
+  return duplicated;
 });
 
 const getRowColor = (data: IPosition) => {
@@ -173,7 +187,9 @@ const getRowColor = (data: IPosition) => {
 const { execute: executeAssignPosition } = useAsyncSubmit();
 
 const assignPosition = async (newVal: number | null, posData: IPosition) => {
-  if (!eventData.value) return;
+  if (!eventData.value) {
+    return;
+  }
 
   await executeAssignPosition(async () => {
     await eventService.assignPosition(slug, posData._id, newVal);
@@ -185,7 +201,7 @@ const assignPosition = async (newVal: number | null, posData: IPosition) => {
       );
     } else {
       toastSuccess(
-        'Position Unassigned'!,
+        'Position Unassigned!',
         `Successfully unassigned the ${posData.pos} position.`,
       );
     }
@@ -215,7 +231,9 @@ const closeSignups = async () => {
   await executeCloseSignups(async () => {
     await eventService.closeSignups(slug, false);
 
-    eventData.value!.open = false;
+    if (eventData.value) {
+      eventData.value.open = false;
+    }
   });
 };
 
@@ -226,11 +244,13 @@ const openSignups = async () => {
   await executeOpenSignups(async () => {
     await eventService.closeSignups(slug, true);
 
-    eventData.value!.open = true;
+    if (eventData.value) {
+      eventData.value.open = true;
+    }
   });
 };
 
-const showEndorsements = (controller: IController): ICertification[] => {
+const showEndorsements = (controller: IController): Array<ICertification> => {
   if (eventData.value?.requiresEventEndorsement) {
     return controller.certifications.filter((c) => c.code.endsWith('e'));
   }
@@ -240,7 +260,7 @@ const showEndorsements = (controller: IController): ICertification[] => {
     .sort((a, b) => b.order - a.order)[0];
 
   if (!val) {
-    return [] as ICertification[];
+    return [] as Array<ICertification>;
   }
 
   return [val];
@@ -291,6 +311,10 @@ const showEndorsements = (controller: IController): ICertification[] => {
           :header="`${eventData.requiresEventEndorsement ? 'Event ' : ''}Endorsements`">
           <template #body="{ data }">
             <div class="flex gap-1">
+              <Tag
+                v-if="data.user.roleCodes?.includes('ace')"
+                value="ACE Team"
+                class="h-8 min-h-2 flex items-center justify-center text-center whitespace-nowrap border-0 bg-[#cd7f32] font-semibold text-white" />
               <div v-for="end of showEndorsements(data.user)" :key="end._id">
                 <Tag
                   severity="contrast"

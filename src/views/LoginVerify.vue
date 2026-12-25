@@ -51,11 +51,11 @@ onMounted(async () => {
     localStorage.removeItem('redirect');
 
     router.push(redirectTo);
-  } catch (e) {
+  } catch (error) {
     let errorMessage = 'Something went wrong, please try again later.';
 
-    if (e instanceof HTTPError) {
-      const data = e.data;
+    if (error instanceof HTTPError) {
+      const data = error.data;
       if (
         typeof data === 'object' &&
         data !== null &&
@@ -65,11 +65,11 @@ onMounted(async () => {
         errorMessage = data.message;
       } else {
         // Non-JSON error body (e.g., nginx 502/504 HTML page)
-        errorMessage = `Server error (${e.response.status}). Please try again later.`;
+        errorMessage = `Server error (${error.response.status}). Please try again later.`;
       }
 
       if (
-        e.response.status === 400 &&
+        error.response.status === 400 &&
         errorMessage.includes('[Authorize Data]')
       ) {
         toastError(
@@ -77,7 +77,7 @@ onMounted(async () => {
           'Unable to process login, please authorize all requested VATSIM data.',
         );
       } else if (
-        e.response.status === 400 &&
+        error.response.status === 400 &&
         errorMessage.toLowerCase().includes('login session')
       ) {
         toastError(
@@ -89,7 +89,7 @@ onMounted(async () => {
         toastError('Error Logging In!', errorMessage);
       }
     } else {
-      console.error('error logging in', e);
+      console.error('error logging in', error);
       toastError('Error Logging In!', errorMessage);
     }
   } finally {

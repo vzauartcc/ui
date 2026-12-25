@@ -21,7 +21,7 @@ export const trainingService = {
   getSession(id: string): Promise<ITrainingSession> {
     return zauApi.get(`training/session/${id}`).json();
   },
-  getWaitlist(): Promise<ITrainingWaitlist[]> {
+  getWaitlist(): Promise<Array<ITrainingWaitlist>> {
     return zauApi.get('training/waitlist').json();
   },
   deleteWaitlist(id: string) {
@@ -39,7 +39,7 @@ export const trainingService = {
   getMilestones(): Promise<IMilestoneResponse> {
     return zauApi.get('training/milestones').json();
   },
-  reorderMilestones(array: ITrainingMilestone[]) {
+  reorderMilestones(array: Array<ITrainingMilestone>) {
     return zauApi
       .patch('training/milestones/order', {
         json: array.map((x) => x._id),
@@ -60,7 +60,7 @@ export const trainingService = {
       })
       .json();
   },
-  getSoloEndorsements(): Promise<ISoloEndorsement[]> {
+  getSoloEndorsements(): Promise<Array<ISoloEndorsement>> {
     return zauApi.get('training/solo').json();
   },
   editSoloEndorsement(id: string, data: object) {
@@ -76,7 +76,7 @@ export const trainingService = {
       })
       .json();
   },
-  getInstructors(): Promise<IInstructor[]> {
+  getInstructors(): Promise<Array<IInstructor>> {
     return zauApi.get('training/waitlist/instructors').json();
   },
   createWaitlistEntryManual(data: IWaitlistSignup) {
@@ -96,7 +96,7 @@ export const trainingService = {
   getSessions(page = 1, limit = 10): Promise<ISessionResponse> {
     return zauApi.get(`training/session?page=${page}&limit=${limit}`).json();
   },
-  getOpenSessions(): Promise<ITrainingSession[]> {
+  getOpenSessions(): Promise<Array<ITrainingSession>> {
     return zauApi.get('training/session/open').json();
   },
   deleteSession(id: string) {

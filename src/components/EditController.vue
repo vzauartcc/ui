@@ -11,12 +11,11 @@ import { capitalize, compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
-import {
-  Form,
-  FormField,
-  type FormFieldState,
-  type FormResolverOptions,
-  type FormSubmitEvent,
+import { Form, FormField } from '@primevue/forms';
+import type {
+  FormFieldState,
+  FormResolverOptions,
+  FormSubmitEvent,
 } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -37,18 +36,18 @@ interface ICertOption {
 const props = defineProps<{ cid: string }>();
 const userStore = useUserStore();
 
-const certOptions = ref<Record<string, ICertOption[]>>({});
-const roleOptions = ref<Record<string, ICertOption[]>>({});
+const certOptions = ref<Record<string, Array<ICertOption>>>({});
+const roleOptions = ref<Record<string, Array<ICertOption>>>({});
 
 const controller = ref<IController | null>(null);
-const takenOI = ref<string[]>([]);
-const certifications = ref<ICertification[] | null>(null);
-const roles = ref<IRole[] | null>(null);
+const takenOI = ref<Array<string>>([]);
+const certifications = ref<Array<ICertification> | null>(null);
+const roles = ref<Array<IRole> | null>(null);
 
 const initialValues = ref({
   oi: '',
-  certCodes: [] as string[],
-  roleCodes: [] as string[],
+  certCodes: [] as Array<string>,
+  roleCodes: [] as Array<string>,
 });
 
 onMounted(async () => {
@@ -61,31 +60,30 @@ onMounted(async () => {
     initialValues.value.roleCodes = data.roleCodes;
 
     useTitle(`Edit ${compileUsersName(data)}`);
-  } catch (e) {
-    console.error('error getting controller data', e);
+  } catch (error) {
+    console.error('error getting controller data', error);
   }
 
   try {
     const data = await controllerService.getTakenOperatingInitials();
 
     takenOI.value = data;
-  } catch (e) {
-    console.error('error getting available OIs', e);
+  } catch (error) {
+    console.error('error getting available OIs', error);
   }
 
   try {
     const data = await controllerService.getCertifications();
 
     certifications.value = data;
-    const tmp: Record<string, ICertOption[]> = data
+    const tmp: Record<string, Array<ICertOption>> = data
       .filter((c) => !c.class.includes('solo') && !c.class.includes('event'))
       .sort((a, b) => a.order - b.order)
-      .reduce<Record<string, ICertOption[]>>((acc, c) => {
-        if (!acc[c.class]) {
-          acc[c.class] = [];
-        }
+      .reduce<Record<string, Array<ICertOption>>>((acc, c) => {
+        const list = acc[c.class] ?? [];
 
-        acc[c.class]!.push({ name: c.name, value: c.code });
+        list.push({ name: c.name, value: c.code });
+        acc[c.class] = list;
         return acc;
       }, {});
 
@@ -100,8 +98,8 @@ onMounted(async () => {
       .map((c) => ({ name: c.name, value: c.code }));
 
     certOptions.value = tmp;
-  } catch (e) {
-    console.error('error getting certifications', e);
+  } catch (error) {
+    console.error('error getting certifications', error);
   }
 
   try {
@@ -111,21 +109,20 @@ onMounted(async () => {
 
     roleOptions.value = data
       .sort((a, b) => a.order - b.order)
-      .reduce<Record<string, ICertOption[]>>((acc, r) => {
-        if (!acc[r.class]) {
-          acc[r.class] = [];
-        }
+      .reduce<Record<string, Array<ICertOption>>>((acc, r) => {
+        const list = acc[r.class] ?? [];
 
-        acc[r.class]!.push({ name: r.name, value: r.code });
+        list.push({ name: r.name, value: r.code });
+        acc[r.class] = list;
         return acc;
       }, {});
-  } catch (e) {
-    console.error('error getting roles', e);
+  } catch (error) {
+    console.error('error getting roles', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.oi || values.oi.length !== 2) {
     errors.oi = [{ message: 'Operating Initials must be 2 characters.' }];
@@ -161,7 +158,9 @@ const updateController = async (event: FormSubmitEvent) => {
     return;
   }
 
-  if (!props.cid) return;
+  if (!props.cid) {
+    return;
+  }
 
   const { values } = event;
 

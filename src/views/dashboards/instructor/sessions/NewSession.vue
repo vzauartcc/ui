@@ -20,16 +20,16 @@ useTitle('New Session Notes');
 const router = useRouter();
 const { execute } = useAsyncSubmit();
 
-const controllers = ref<IFeedbackController[] | null>(null);
-const milestones = ref<ITrainingMilestone[] | null>(null);
+const controllers = ref<Array<IFeedbackController> | null>(null);
+const milestones = ref<Array<ITrainingMilestone> | null>(null);
 
 onMounted(async () => {
   try {
     const data = await feedbackService.getControllerList();
 
     controllers.value = data;
-  } catch (e) {
-    console.error('error getting controller list', e);
+  } catch (error) {
+    console.error('error getting controller list', error);
   }
 
   try {
@@ -38,8 +38,8 @@ onMounted(async () => {
     milestones.value = data.milestones.filter(
       (m) => m.type === 'session' && m.isActive,
     );
-  } catch (e) {
-    console.error('error getting training milestones', e);
+  } catch (error) {
+    console.error('error getting training milestones', error);
   }
 });
 

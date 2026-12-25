@@ -8,12 +8,11 @@ import { localToUTC, roundToNearest15Minutes, utcToLocal } from '@/utils/date';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
-import {
-  Form,
-  FormField,
-  type FormInstance,
-  type FormResolverOptions,
-  type FormSubmitEvent,
+import { Form, FormField } from '@primevue/forms';
+import type {
+  FormInstance,
+  FormResolverOptions,
+  FormSubmitEvent,
 } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -27,13 +26,8 @@ import Message from 'primevue/message';
 import ProgressSpinner from 'primevue/progressspinner';
 import Select from 'primevue/select';
 import Textarea from 'primevue/textarea';
-import {
-  nextTick,
-  onMounted,
-  ref,
-  useTemplateRef,
-  type ComponentPublicInstance,
-} from 'vue';
+import { nextTick, onMounted, ref, useTemplateRef } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 const route = useRoute();
@@ -57,7 +51,9 @@ const initialValues = ref<Partial<IEvent>>({
 const formRef = useTemplateRef<FormInstance>('formRef');
 
 onMounted(async () => {
-  if (!slug) return;
+  if (!slug) {
+    return;
+  }
 
   if (slug === 'new') {
     useTitle('Create Event');
@@ -78,13 +74,13 @@ onMounted(async () => {
       roundToNearest15Minutes(data.eventEnd),
     );
     eventData.value = data;
-  } catch (e) {
-    console.error('error getting event', e);
+  } catch (error) {
+    console.error('error getting event', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.name) {
     errors.name = [{ message: 'Name is required' }];
@@ -118,16 +114,20 @@ const resolver = ({ values }: FormResolverOptions) => {
   };
 };
 
+const currentPositions = (): Array<IPosition> =>
+  (formRef.value?.states.positions?.value as Array<IPosition> | undefined) ??
+  [];
+
 const deletePosition = (index: number) => {
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
 
-  const currentPositions = [
-    ...(formRef.value.states.positions!.value as IPosition[]),
-  ];
+  const remaining = [...currentPositions()];
 
-  currentPositions.splice(index, 1);
+  remaining.splice(index, 1);
 
-  formRef.value.setFieldValue('positions', currentPositions);
+  formRef.value.setFieldValue('positions', remaining);
 };
 
 const positionInput = useTemplateRef<
@@ -135,10 +135,10 @@ const positionInput = useTemplateRef<
 >('positionInput');
 type PositionPreset = {
   name: string;
-  positions: string[];
+  positions: Array<string>;
 };
 
-const positionPresets: PositionPreset[] = [
+const positionPresets: Array<PositionPreset> = [
   {
     name: 'Small C90 Event',
     positions: [
@@ -201,7 +201,9 @@ const positionPresets: PositionPreset[] = [
 const selectedPreset = ref<PositionPreset | null>(null);
 
 const applyPositionPreset = () => {
-  if (!formRef.value || !selectedPreset.value) return;
+  if (!formRef.value || !selectedPreset.value) {
+    return;
+  }
 
   formRef.value.setFieldValue(
     'positions',
@@ -211,11 +213,13 @@ const applyPositionPreset = () => {
 
 const addPositionData = ref('');
 const addPosition = async () => {
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
 
   if (
-    formRef.value.states
-      .positions!.value.map((p: IPosition) => p.pos)
+    currentPositions()
+      .map((p) => p.pos)
       .includes(addPositionData.value)
   ) {
     toastError(
@@ -225,7 +229,7 @@ const addPosition = async () => {
     return;
   }
 
-  formRef.value.states.positions!.value.push({ pos: addPositionData.value });
+  formRef.value.states.positions?.value.push({ pos: addPositionData.value });
 
   addPositionData.value = '';
 
@@ -240,16 +244,20 @@ const addPosition = async () => {
 };
 
 const onSubmit = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 
   await execute(async () => {
-    if (eventData.value?._id) {
+    const currentEvent = eventData.value;
+
+    if (currentEvent?._id) {
       const positions = values.positions.map((p: IPosition) => p.pos);
 
       const data = await eventService.editEvent(
-        eventData.value!.url,
+        currentEvent.url,
         values.name,
         localToUTC(values.eventStart),
         localToUTC(values.eventEnd),
@@ -265,12 +273,19 @@ const onSubmit = async (event: FormSubmitEvent) => {
         await eventService.updateBanner(data.eventId);
       }
     } else {
+      const banner = fileData.value;
+
+      if (!banner) {
+        toastError('Banner Required!', 'Please select a banner image.');
+        return;
+      }
+
       const data = await eventService.createEvent(
         values.name,
         localToUTC(values.eventStart),
         localToUTC(values.eventEnd),
         values.description,
-        fileData.value!,
+        banner,
         values.requiresEventEndorsement,
       );
 
@@ -290,26 +305,36 @@ const onSubmit = async (event: FormSubmitEvent) => {
 
 const uploadProgress = ref(-1);
 const uploadBanner = async (url: string) => {
+  const banner = fileData.value;
+
+  if (!banner) {
+    return;
+  }
+
   try {
     uploadProgress.value = 0;
 
     await s3Service.upload(
       url,
-      fileData.value!,
-      fileData.value!.type,
+      banner,
+      banner.type,
       (percent) => (uploadProgress.value = percent),
     );
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  } catch (e) {
-    console.error('error uploading to s3', e);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1000);
+    });
+  } catch (error) {
+    console.error('error uploading to s3', error);
     toastError('Error uploading!', 'An error occurred uploading the file.');
-    throw e;
+    throw error;
   }
 };
 
 const minEndTime = (startTime?: string | Date) => {
-  if (!startTime) return new Date();
+  if (!startTime) {
+    return new Date();
+  }
 
   const start = new Date(startTime);
   const minDate = new Date(start.getTime() + 1000 * 60 * 60 * 2);

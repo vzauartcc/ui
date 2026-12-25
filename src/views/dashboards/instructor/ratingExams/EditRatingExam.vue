@@ -11,12 +11,11 @@ import { capitalize, textSort } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
-import {
-  Form,
-  FormField,
-  type FormInstance,
-  type FormResolverOptions,
-  type FormSubmitEvent,
+import { Form, FormField } from '@primevue/forms';
+import type {
+  FormInstance,
+  FormResolverOptions,
+  FormSubmitEvent,
 } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
@@ -45,13 +44,13 @@ const id = Array.isArray(route.params.id)
   : route.params.id;
 const loading = ref(true);
 
-const milestones = ref<ICertification[]>();
+const milestones = ref<Array<ICertification>>();
 const formRef = useTemplateRef<FormInstance>('formRef');
 
 const initialValues = ref({
   _id: '',
   name: '',
-  indicators: [] as IRatingExamIndicator[],
+  indicators: [] as Array<IRatingExamIndicator>,
   certCode: '',
   isActive: true,
 });
@@ -61,8 +60,8 @@ onMounted(async () => {
     const data = await controllerService.getCertifications();
 
     milestones.value = data;
-  } catch (e) {
-    console.error('error getting milestones', e);
+  } catch (error) {
+    console.error('error getting milestones', error);
   }
 
   if (!id) {
@@ -89,15 +88,15 @@ onMounted(async () => {
     loading.value = false;
 
     useTitle(`Edit Practical Exam - ${initialValues.value.name}`);
-  } catch (e) {
-    console.error('error getting exam details', e);
+  } catch (error) {
+    console.error('error getting exam details', error);
   }
 });
 
 const resolver = ({
   values,
 }: FormResolverOptions & { values: Partial<IRatingExam> }) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (values.name === undefined) {
     errors.name = [{ message: 'Name is required.' }];
@@ -118,7 +117,9 @@ const resolver = ({
 };
 
 const saveRatingExam = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 
@@ -148,18 +149,23 @@ const saveRatingExam = async (event: FormSubmitEvent) => {
   });
 };
 
+const currentIndicators = (): Array<IRatingExamIndicator> =>
+  (formRef.value?.states.indicators?.value as
+    | Array<IRatingExamIndicator>
+    | undefined) ?? [];
+
 const deleteIndicator = (index: number) => {
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
 
-  const currentIndicators = [
-    ...(formRef.value.states.indicators!.value as IRatingExamIndicator[]),
-  ];
+  const remaining = [...currentIndicators()];
 
-  currentIndicators.splice(index, 1);
+  remaining.splice(index, 1);
 
   formRef.value.setFieldValue(
     'indicators',
-    currentIndicators.sort(
+    remaining.sort(
       (a: IRatingExamIndicator, b: IRatingExamIndicator) =>
         textSort(b.type, a.type) ||
         textSort(a.category, b.category) ||
@@ -189,7 +195,7 @@ const indicatorTypes = ref([
 const categoryOptions = computed(() => {
   const indicators =
     (formRef.value?.states.indicators?.value as
-      | IRatingExamIndicator[]
+      | Array<IRatingExamIndicator>
       | undefined) ?? initialValues.value.indicators;
 
   return [
@@ -208,16 +214,22 @@ const categorySelect =
 const openCategorySelect = (event: MouseEvent) => {
   // Select in editable mode only opens the overlay from the chevron, clicking the
   // input just focuses it. Open the list so a single click reveals the options.
-  if ((event.target as HTMLElement | null)?.tagName !== 'INPUT') return;
+  if ((event.target as HTMLElement | null)?.tagName !== 'INPUT') {
+    return;
+  }
 
   categorySelect.value?.show();
 };
 
 const editIndicator = (index: number) => {
-  if (!formRef.value) return;
+  if (!formRef.value) {
+    return;
+  }
 
-  const data = formRef.value.states.indicators!.value[index];
-  if (!data) return;
+  const data = currentIndicators()[index];
+  if (!data) {
+    return;
+  }
 
   indicatorDialog.value = {
     _id: data._id,
@@ -249,22 +261,30 @@ const closeDialog = () => {
 };
 
 const saveIndicator = (doAnother: boolean) => {
-  if (!formRef.value) return;
-
-  if (indicatorDialog.value.id !== -1) {
-    formRef.value.states.indicators!.value[indicatorDialog.value.id] =
-      indicatorDialog.value;
-  } else {
-    formRef.value.states.indicators!.value.push({ ...indicatorDialog.value });
+  if (!formRef.value) {
+    return;
   }
 
-  formRef.value.states.indicators!.value =
-    formRef.value.states.indicators!.value.sort(
-      (a: IRatingExamIndicator, b: IRatingExamIndicator) =>
-        textSort(b.type, a.type) ||
-        textSort(a.category, b.category) ||
-        textSort(a.name, b.name),
-    );
+  const indicatorState = formRef.value.states.indicators;
+
+  if (!indicatorState) {
+    return;
+  }
+
+  const indicators = [...currentIndicators()];
+
+  if (indicatorDialog.value.id !== -1) {
+    indicators[indicatorDialog.value.id] = indicatorDialog.value;
+  } else {
+    indicators.push({ ...indicatorDialog.value });
+  }
+
+  indicatorState.value = indicators.sort(
+    (a: IRatingExamIndicator, b: IRatingExamIndicator) =>
+      textSort(b.type, a.type) ||
+      textSort(a.category, b.category) ||
+      textSort(a.name, b.name),
+  );
 
   if (doAnother) {
     indicatorDialog.value = {

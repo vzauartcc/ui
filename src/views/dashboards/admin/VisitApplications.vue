@@ -30,15 +30,15 @@ import { computed, nextTick, onMounted, ref } from 'vue';
 
 useTitle('Visit Applications');
 
-const visitApplications = ref<IVisitApplication[] | null>(null);
+const visitApplications = ref<Array<IVisitApplication> | null>(null);
 
 onMounted(async () => {
   try {
     const data = await controllerService.getVisitApplications();
 
     visitApplications.value = data;
-  } catch (e) {
-    console.error('error getting visit applications', e);
+  } catch (error) {
+    console.error('error getting visit applications', error);
   }
 });
 
@@ -49,12 +49,16 @@ const loadEdit = (data: IVisitApplication) => {
   editVisible.value = true;
 };
 const getName = computed(() => {
-  if (!editData.value) return '';
+  if (!editData.value) {
+    return '';
+  }
 
   return `${editData.value.application.fname} ${editData.value.application.lname}`;
 });
 const getDate = computed(() => {
-  if (!editData.value) return new Date(0);
+  if (!editData.value) {
+    return new Date(0);
+  }
 
   return new Date(editData.value.application.createdAt);
 });
@@ -79,33 +83,38 @@ interface IHistory {
 const history = computed(() => {
   const userHistory = editData.value?.application.user?.history;
 
-  if (!userHistory || userHistory.length === 0) return [];
+  if (!userHistory || userHistory.length === 0) {
+    return [];
+  }
 
   const sorted = [...userHistory].sort(
     (a, b) => new Date(a.end).getTime() - new Date(b.end).getTime(),
   );
 
-  const tmp: IHistory[] = [];
+  const tmp: Array<IHistory> = [];
 
   sorted.forEach((h) => {
-    tmp.push({
-      date: new Date(h.start),
-      reason: 'Transferred into facility',
-      isStart: true,
-    });
-
-    tmp.push({
-      date: new Date(h.end),
-      reason: h.reason,
-      isStart: false,
-    });
+    tmp.push(
+      {
+        date: new Date(h.start),
+        reason: 'Transferred into facility',
+        isStart: true,
+      },
+      {
+        date: new Date(h.end),
+        reason: h.reason,
+        isStart: false,
+      },
+    );
   });
 
   return tmp;
 });
 
 const accept = async () => {
-  if (!editData.value) return;
+  if (!editData.value) {
+    return;
+  }
   const id = editData.value.application._id;
   const name = compileUsersName(editData.value.application);
 
@@ -129,8 +138,14 @@ const accept = async () => {
   });
 };
 const reject = async () => {
+  const current = editData.value;
+
+  if (!current) {
+    return;
+  }
+
   rejectData.value = {
-    application: { ...editData.value!.application },
+    application: { ...current.application },
     reason: '',
   };
 

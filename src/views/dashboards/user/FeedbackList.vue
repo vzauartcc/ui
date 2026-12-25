@@ -8,7 +8,8 @@ import { Icon } from '@iconify/vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
+import DataTable from 'primevue/datatable';
+import type { DataTablePageEvent } from 'primevue/datatable';
 import Dialog from 'primevue/dialog';
 import ProgressSpinner from 'primevue/progressspinner';
 import Rating from 'primevue/rating';
@@ -27,7 +28,7 @@ const getRatingText = (rating: number) => {
   return `${ratings[rating - 1]}`;
 };
 
-const feedbackItems = ref<IFeedback[] | null>(null);
+const feedbackItems = ref<Array<IFeedback> | null>(null);
 const lazyParams = ref({ page: 1, limit: 10 });
 const archiveLoading = ref(true);
 const totalItems = ref(0);
@@ -50,8 +51,8 @@ const loadLazyArchive = async () => {
 
     feedbackItems.value = data.feedback;
     totalItems.value = data.amount;
-  } catch (e) {
-    console.error('error getting staffing requests', e);
+  } catch (error) {
+    console.error('error getting staffing requests', error);
   } finally {
     archiveLoading.value = false;
   }

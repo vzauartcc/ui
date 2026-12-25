@@ -1,10 +1,10 @@
 export interface IOwnershipResponse {
   positions: {
-    zau: ISplitPosition[];
-    zmp: ISplitPosition[];
-    zob: ISplitPosition[];
-    zid: ISplitPosition[];
-    zkc: ISplitPosition[];
+    zau: Array<ISplitPosition>;
+    zmp: Array<ISplitPosition>;
+    zob: Array<ISplitPosition>;
+    zid: Array<ISplitPosition>;
+    zkc: Array<ISplitPosition>;
   };
   ownership: IOwnership;
 }
@@ -52,7 +52,7 @@ export interface IGeojsonResponse {
 
 interface IGeojson {
   type: string;
-  features: IGeojsonFeature[];
+  features: Array<IGeojsonFeature>;
 }
 
 export interface IGeojsonFeature {
@@ -63,11 +63,11 @@ export interface IGeojsonFeature {
     area: string;
     special: boolean;
     level: 'high' | 'low';
-    labelAnchor: number[];
+    labelAnchor: Array<number>;
   };
   geometry: {
     type: string;
-    coordinates: number[][];
+    coordinates: Array<Array<number>>;
   };
 }
 
@@ -81,7 +81,7 @@ interface INeighborGeojson {
       };
       geometry: {
         type: string;
-        coordinates: number[][];
+        coordinates: Array<Array<number>>;
       };
     },
   ];

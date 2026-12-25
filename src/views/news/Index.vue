@@ -6,13 +6,14 @@ import { compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
+import DataTable from 'primevue/datatable';
+import type { DataTablePageEvent } from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressbar';
 import { onMounted, ref } from 'vue';
 
 useTitle('News Articles');
 
-const news = ref<INewsArticle[] | null>(null);
+const news = ref<Array<INewsArticle> | null>(null);
 const totalNews = ref(0);
 const archiveLoading = ref(true);
 const lazyParams = ref({ page: 1, limit: 10 });
@@ -32,8 +33,8 @@ const loadLazyArchive = async () => {
 
     news.value = data.news;
     totalNews.value = data.amount;
-  } catch (e) {
-    console.error('error getting news', e);
+  } catch (error) {
+    console.error('error getting news', error);
   } finally {
     archiveLoading.value = false;
   }

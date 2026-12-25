@@ -9,8 +9,8 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Manage Solo Endorsements');
 
-const activeEndorsements = ref<ISoloEndorsement[]>([]);
-const expiredEndorsements = ref<ISoloEndorsement[]>([]);
+const activeEndorsements = ref<Array<ISoloEndorsement>>([]);
+const expiredEndorsements = ref<Array<ISoloEndorsement>>([]);
 const loading = ref(true);
 
 onMounted(async () => {
@@ -25,8 +25,8 @@ onMounted(async () => {
     );
 
     loading.value = false;
-  } catch (e) {
-    console.error('error getting solo endorsements', e);
+  } catch (error) {
+    console.error('error getting solo endorsements', error);
   }
 });
 </script>

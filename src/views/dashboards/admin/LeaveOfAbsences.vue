@@ -9,12 +9,8 @@ import { compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
 import { Icon } from '@iconify/vue';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
@@ -32,8 +28,8 @@ import { computed, onMounted, ref } from 'vue';
 
 useTitle('Leave of Absences');
 
-const loas = ref<ILeaveOfAbsence[] | null>(null);
-const controllerList = ref<IFeedbackController[] | null>(null);
+const loas = ref<Array<ILeaveOfAbsence> | null>(null);
+const controllerList = ref<Array<IFeedbackController> | null>(null);
 
 onMounted(async () => {
   fetchAbsences();
@@ -42,8 +38,8 @@ onMounted(async () => {
     const data = await feedbackService.getControllerList();
 
     controllerList.value = data;
-  } catch (e) {
-    console.error('error getting controller list', e);
+  } catch (error) {
+    console.error('error getting controller list', error);
   }
 });
 
@@ -52,13 +48,15 @@ const fetchAbsences = async () => {
     const data = await controllerService.getAbsences();
 
     loas.value = data;
-  } catch (e) {
-    console.error('error getting leave of absences', e);
+  } catch (error) {
+    console.error('error getting leave of absences', error);
   }
 };
 
 const dateToString = (d: string) => {
-  if (!d) return '';
+  if (!d) {
+    return '';
+  }
 
   return dateAsMMDDHHMM(d);
 };
@@ -75,17 +73,23 @@ const closeDelete = () => {
 };
 
 const getControllerName = computed(() => {
-  if (!deleteData.value?.user) return '';
+  if (!deleteData.value?.user) {
+    return '';
+  }
 
   return compileUsersName(deleteData.value.user);
 });
 const getCreatedAt = computed(() => {
-  if (!deleteData.value) return '';
+  if (!deleteData.value) {
+    return '';
+  }
 
   return dateToString(deleteData.value.createdAt);
 });
 const getExpirationDate = computed(() => {
-  if (!deleteData.value) return '';
+  if (!deleteData.value) {
+    return '';
+  }
 
   return dateToString(deleteData.value.expirationDate);
 });
@@ -93,7 +97,9 @@ const getExpirationDate = computed(() => {
 const { isSubmitting: isDeleting, execute: executeDelete } = useAsyncSubmit();
 
 const deleteLoa = async () => {
-  if (!deleteData.value) return;
+  if (!deleteData.value) {
+    return;
+  }
   const loa = deleteData.value;
 
   await executeDelete(async () => {
@@ -142,7 +148,7 @@ const startOfDay = (d: Date) => {
 };
 
 const createResolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.controller) {
     errors.controller = [{ message: 'Controller is required' }];

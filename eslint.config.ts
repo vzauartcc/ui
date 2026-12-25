@@ -59,7 +59,7 @@ export default defineConfigWithVueTs(
   ...pluginVue.configs['flat/essential'],
   vueTsConfigs.recommended,
 
-  ...pluginOxlint.buildFromOxlintConfigFile('.oxlintrc.json'),
+  ...(await pluginOxlint.buildFromConfigFile('./oxlint.config.ts')),
 
   skipFormatting,
 );

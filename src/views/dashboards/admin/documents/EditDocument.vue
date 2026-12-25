@@ -7,12 +7,8 @@ import type { IDocument } from '@/services/files/files.types';
 import { s3Service } from '@/services/s3.service';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
-import {
-  Form,
-  FormField,
-  type FormResolverOptions,
-  type FormSubmitEvent,
-} from '@primevue/forms';
+import { Form, FormField } from '@primevue/forms';
+import type { FormResolverOptions, FormSubmitEvent } from '@primevue/forms';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import FloatLabel from 'primevue/floatlabel';
@@ -66,7 +62,9 @@ const file = ref<IDocument | null>(null);
 const initialValues = ref<Partial<IDocument>>({});
 
 onMounted(async () => {
-  if (!slug) return;
+  if (!slug) {
+    return;
+  }
 
   if (slug === 'new') {
     useTitle('Create Document');
@@ -90,13 +88,13 @@ onMounted(async () => {
 
     file.value = data;
     initialValues.value = data;
-  } catch (e) {
-    console.error('error getting file', e);
+  } catch (error) {
+    console.error('error getting file', error);
   }
 });
 
 const resolver = ({ values }: FormResolverOptions) => {
-  const errors: Record<string, { message: string }[]> = {};
+  const errors: Record<string, Array<{ message: string }>> = {};
 
   if (!values.name) {
     errors.name = [{ message: 'Name is required' }];
@@ -123,7 +121,9 @@ const resolver = ({ values }: FormResolverOptions) => {
 };
 
 const onSubmit = async (event: FormSubmitEvent) => {
-  if (!event.valid) return;
+  if (!event.valid) {
+    return;
+  }
 
   const { values } = event;
 
@@ -139,9 +139,11 @@ const onSubmit = async (event: FormSubmitEvent) => {
   }
 
   await execute(async () => {
-    if (file.value!._id) {
+    const currentFile = file.value;
+
+    if (currentFile?._id) {
       const data = await filesService.editDocument(
-        file.value!.slug,
+        currentFile.slug,
         values as IDocument,
         fileData.value,
       );
@@ -175,20 +177,28 @@ const onSubmit = async (event: FormSubmitEvent) => {
 
 const uploadProgress = ref(-1);
 const uploadDocument = async (url: string) => {
+  const upload = fileData.value;
+
+  if (!upload) {
+    return;
+  }
+
   try {
     uploadProgress.value = 0;
     await s3Service.upload(
       url,
-      fileData.value!,
-      fileData.value!.type,
+      upload,
+      upload.type,
       (percent) => (uploadProgress.value = percent),
     );
 
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-  } catch (e) {
-    console.error('error uploading to s3', e);
+    await new Promise((resolve) => {
+      setTimeout(resolve, 1000);
+    });
+  } catch (error) {
+    console.error('error uploading to s3', error);
     toastError('Error uploading!', 'An error occurred uploading the file.');
-    throw e;
+    throw error;
   }
 };
 </script>

@@ -22,7 +22,7 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Users');
 
-const users = ref<IUser[] | null>(null);
+const users = ref<Array<IUser> | null>(null);
 const filters = ref({
   global: { value: null, matchMode: FilterMatchMode.CONTAINS },
 });
@@ -45,8 +45,8 @@ const getUsers = async () => {
           a.cid - b.cid,
       )
       .filter((u) => u.cid > 0);
-  } catch (e) {
-    console.error('error getting users', e);
+  } catch (error) {
+    console.error('error getting users', error);
   }
 };
 
@@ -65,7 +65,9 @@ const closeDelete = () => {
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const doDelete = async () => {
-  if (!deleteData.value) return;
+  if (!deleteData.value) {
+    return;
+  }
   const cid = deleteData.value.cid;
 
   await execute(async () => {

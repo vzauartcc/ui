@@ -14,24 +14,27 @@ export const useUserStore = defineStore('user', () => {
 
   const hasRoles = computed(
     () =>
-      (requiredRole?: string[] | string): boolean => {
-        if (!requiredRole || requiredRole.length === 0) return true;
+      (requiredRole?: Array<string> | string): boolean => {
+        if (!requiredRole || requiredRole.length === 0) {
+          return true;
+        }
 
         const requiredRolesArray = Array.isArray(requiredRole)
           ? requiredRole
           : [requiredRole];
 
-        const allowedRoles = [...requiredRolesArray, 'atm', 'datm'];
+        const allowedRoles = new Set([...requiredRolesArray, 'atm', 'datm']);
 
         return (
-          !!user.value &&
-          user.value.roleCodes.some((r) => allowedRoles.includes(r))
+          !!user.value && user.value.roleCodes.some((r) => allowedRoles.has(r))
         );
       },
   );
 
   const hasRating = computed(() => (requiredRating?: number): boolean => {
-    if (!requiredRating || requiredRating < 0) return true;
+    if (!requiredRating || requiredRating < 0) {
+      return true;
+    }
 
     return !!user.value && user.value.rating >= requiredRating;
   });
@@ -82,18 +85,18 @@ export const useUserStore = defineStore('user', () => {
       user.value = data;
       userQueryComplete.value = true;
       return data;
-    } catch (e) {
-      if (e instanceof HTTPError) {
-        if (e.response.status === 401) {
+    } catch (error) {
+      if (error instanceof HTTPError) {
+        if (error.response.status === 401) {
           user.value = null;
           userQueryComplete.value = true;
           return null;
         }
-        console.error('[store] error getting user', e);
+        console.error('[store] error getting user', error);
       } else {
-        console.error('[store] non-http error getting user', e);
+        console.error('[store] non-http error getting user', error);
       }
-      throw e;
+      throw error;
     }
   }
 
@@ -103,8 +106,8 @@ export const useUserStore = defineStore('user', () => {
       user.value = null;
 
       await router.push('/');
-    } catch (e) {
-      console.error('[store] error logging out', e);
+    } catch (error) {
+      console.error('[store] error logging out', error);
     }
   }
 

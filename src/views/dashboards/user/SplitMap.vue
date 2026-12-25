@@ -36,7 +36,9 @@ const { isSubmitting: isResettingSplit, execute: executeResetSplit } =
 
 const currentSplit = ref<IOwnershipResponse | null>(null);
 const liveSplit = ref<IOwnershipResponse | null>(null);
-const activePositions = ref<{ id: string; name: string }[]>([defaultSector]);
+const activePositions = ref<Array<{ id: string; name: string }>>([
+  defaultSector,
+]);
 const geojson = ref<IGeojsonResponse | null>(null);
 
 const quickSplits = ref([
@@ -316,8 +318,8 @@ onMounted(async () => {
     const data = await splitService.getGeojson();
 
     geojson.value = data;
-  } catch (e) {
-    console.error('error getting geojson data', e);
+  } catch (error) {
+    console.error('error getting geojson data', error);
   }
 });
 
@@ -329,29 +331,38 @@ const getCurrentSplit = async () => {
     liveSplit.value = JSON.parse(JSON.stringify(data));
 
     populateActivePositions(data.ownership);
-  } catch (e) {
-    console.error('Error getting ownership information', e);
+  } catch (error) {
+    console.error('Error getting ownership information', error);
   }
 };
 
 const populateActivePositions = (data: IOwnership) => {
+  // Rebuild from scratch; otherwise every save appends duplicates.
+  activePositions.value = [defaultSector];
+
   const allValues = [
     ...Object.values(data.zau.high),
     ...Object.values(data.zau.low),
   ];
   const existingPositions = [...new Set(allValues)];
   existingPositions.forEach((v) => {
-    if (v === defaultSector.id) return;
+    if (v === defaultSector.id) {
+      return;
+    }
 
-    const p = currentSplit.value!.positions.zau.find((x) => x.id === v);
-    if (!p) return;
+    const p = currentSplit.value?.positions.zau.find((x) => x.id === v);
+    if (!p) {
+      return;
+    }
 
     activePositions.value.push({ id: p.id, name: p.name });
   });
 };
 
 const isChanged = computed(() => {
-  if (!currentSplit.value || !liveSplit.value) return false;
+  if (!currentSplit.value || !liveSplit.value) {
+    return false;
+  }
 
   return JSON.stringify(currentSplit.value) !== JSON.stringify(liveSplit.value);
 });
@@ -363,8 +374,17 @@ const saveSplit = async (
   await executeSaveSplit(async () => {
     const data = await splitService.saveSplit(highSplit, lowSplit);
 
-    currentSplit.value!.ownership = JSON.parse(JSON.stringify(data));
-    liveSplit.value!.ownership = JSON.parse(JSON.stringify(data));
+    const current = currentSplit.value;
+    const live = liveSplit.value;
+
+    if (current) {
+      current.ownership = JSON.parse(JSON.stringify(data));
+    }
+
+    if (live) {
+      live.ownership = JSON.parse(JSON.stringify(data));
+    }
+
     populateActivePositions(data);
 
     toastSuccess('Split Saved!', 'Successfully saved the split.');
@@ -375,8 +395,17 @@ const resetSplit = async () => {
   await executeResetSplit(async () => {
     const data = await splitService.resetSplit();
 
-    currentSplit.value!.ownership = JSON.parse(JSON.stringify(data));
-    liveSplit.value!.ownership = JSON.parse(JSON.stringify(data));
+    const current = currentSplit.value;
+    const live = liveSplit.value;
+
+    if (current) {
+      current.ownership = JSON.parse(JSON.stringify(data));
+    }
+
+    if (live) {
+      live.ownership = JSON.parse(JSON.stringify(data));
+    }
+
     populateActivePositions(data);
 
     toastSuccess('Split Reset!', 'Center split has been reset.');
@@ -385,12 +414,11 @@ const resetSplit = async () => {
 
 const toggleSplit = (data: { id: string; name: string }) => {
   const idx = activePositions.value.findIndex((o) => o.id === data.id);
-  if (idx > -1) {
+  const current = currentSplit.value;
+
+  if (idx > -1 && current) {
     activePositions.value.splice(idx, 1);
-    const collections = [
-      currentSplit.value!.ownership.zau.high,
-      currentSplit.value!.ownership.zau.low,
-    ];
+    const collections = [current.ownership.zau.high, current.ownership.zau.low];
     collections.forEach((sectors) => {
       Object.entries(sectors).forEach(([key, val]) => {
         if (`${val}` === data.id) {
@@ -404,13 +432,17 @@ const toggleSplit = (data: { id: string; name: string }) => {
 };
 
 const updateOwnershipLo = (d: { sectorId: number; value: string }) => {
-  if (!currentSplit.value) return;
+  if (!currentSplit.value) {
+    return;
+  }
 
   currentSplit.value.ownership.zau.low[d.sectorId] = d.value;
 };
 
 const updateOwnershipHi = (d: { sectorId: number; value: string }) => {
-  if (!currentSplit.value) return;
+  if (!currentSplit.value) {
+    return;
+  }
 
   currentSplit.value.ownership.zau.high[d.sectorId] = d.value;
 };

@@ -15,8 +15,8 @@ import { onMounted, ref } from 'vue';
 useTitle('Instructor Downloads');
 
 interface Downloads {
-  training: IDownload[];
-  insguides: IDownload[];
+  training: Array<IDownload>;
+  insguides: Array<IDownload>;
 }
 
 const documents = ref<Downloads | null>(null);
@@ -29,8 +29,8 @@ onMounted(async () => {
       training: data.filter((d) => d.category === 'ins'),
       insguides: data.filter((d) => d.category === 'insguides'),
     };
-  } catch (e) {
-    console.error('error getting documents', e);
+  } catch (error) {
+    console.error('error getting documents', error);
   }
 });
 </script>

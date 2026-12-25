@@ -29,25 +29,25 @@ const router = useRouter();
 
 const userStore = useUserStore();
 
-const waitlist = ref<ITrainingWaitlist[] | null>(null);
-const endorsements = ref<ITrainingMilestone[] | null>(null);
-const instructors = ref<IInstructor[] | null>(null);
+const waitlist = ref<Array<ITrainingWaitlist> | null>(null);
+const endorsements = ref<Array<ITrainingMilestone> | null>(null);
+const instructors = ref<Array<IInstructor> | null>(null);
 
 onMounted(async () => {
   try {
     const data = await trainingService.getWaitlist();
 
     waitlist.value = data;
-  } catch (e) {
-    console.error('error getting waitlist', e);
+  } catch (error) {
+    console.error('error getting waitlist', error);
   }
 
   try {
     const data = await trainingService.getInstructors();
 
     instructors.value = data.sort((a, b) => a.cid - b.cid);
-  } catch (e) {
-    console.error('error getting instructors', e);
+  } catch (error) {
+    console.error('error getting instructors', error);
   }
 
   try {
@@ -56,13 +56,15 @@ onMounted(async () => {
     endorsements.value = data.milestones
       .filter((m) => m.type === 'waitlist')
       .sort((a, b) => a.order - b.order);
-  } catch (e) {
-    console.error('error getting certifications', e);
+  } catch (error) {
+    console.error('error getting certifications', error);
   }
 });
 
 const filterWaitlist = (instructor: number, milestone: string) => {
-  if (!waitlist.value) return [];
+  if (!waitlist.value) {
+    return [];
+  }
 
   let tmp = [...waitlist.value];
 

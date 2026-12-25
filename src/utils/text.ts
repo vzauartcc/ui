@@ -2,11 +2,15 @@ export const truncateText = (
   text: string | null | undefined,
   length: number,
 ) => {
-  if (!text) return '';
+  if (!text) {
+    return '';
+  }
 
-  if (text.length <= length) return text;
+  if (text.length <= length) {
+    return text;
+  }
 
-  return text.substring(0, length) + '. . .';
+  return text.slice(0, length) + '. . .';
 };
 
 export const secToHHMMSS = (val: number, spaced = false) => {
@@ -40,9 +44,13 @@ export const compileUsersName = (data?: {
   fname: string;
   lname: string;
 }) => {
-  if (!data) return '';
+  if (!data) {
+    return '';
+  }
 
-  if (data.name) return data.name;
+  if (data.name) {
+    return data.name;
+  }
 
   return `${data.fname} ${data.lname}`;
 };
@@ -52,7 +60,9 @@ export const textSort = (a: string, b: string) => {
 };
 
 export const capitalize = (a: string) => {
-  if (!a) return '';
+  if (!a) {
+    return '';
+  }
 
   return a.charAt(0).toLocaleUpperCase() + a.slice(1);
 };

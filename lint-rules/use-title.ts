@@ -1,4 +1,4 @@
-import { Rule } from 'eslint';
+import type { Rule } from 'eslint';
 
 export const useTitleEnforcementRule: Rule.RuleModule = {
   meta: {

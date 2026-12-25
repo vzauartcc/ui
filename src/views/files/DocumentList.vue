@@ -15,11 +15,11 @@ import { onMounted, ref } from 'vue';
 useTitle('Documents');
 
 interface Documents {
-  sop: IDocument[];
-  loa: IDocument[];
-  policy: IDocument[];
-  reference: IDocument[];
-  training: IDocument[];
+  sop: Array<IDocument>;
+  loa: Array<IDocument>;
+  policy: Array<IDocument>;
+  reference: Array<IDocument>;
+  training: Array<IDocument>;
 }
 
 const documents = ref<Documents | null>(null);
@@ -35,8 +35,8 @@ onMounted(async () => {
       reference: data.filter((d) => d.category === 'misc'),
       training: data.filter((d) => d.category === 'training'),
     };
-  } catch (e) {
-    console.error('error getting documents', e);
+  } catch (error) {
+    console.error('error getting documents', error);
   }
 });
 </script>

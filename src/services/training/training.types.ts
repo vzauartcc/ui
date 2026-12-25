@@ -37,7 +37,7 @@ interface ITrainingUser {
 
 export interface ITrainingSessionsResponse {
   count: number;
-  sessions: ITrainingSession[];
+  sessions: Array<ITrainingSession>;
 }
 
 export const sessionLocation = ['Classroom', 'Live Network', 'Sweatbox'];
@@ -55,7 +55,7 @@ export interface ITrainingWaitlist {
   _id: string;
   studentCid: number;
   certCode: string;
-  availability: string[];
+  availability: Array<string>;
   instructorCid: number;
   createdAt: string; // ISO date
   updatedAt: string; // ISO date
@@ -73,7 +73,7 @@ export interface ITrainingWaitlist {
 
 export interface ISessionResponse {
   count: number;
-  sessions: ITrainingSession[];
+  sessions: Array<ITrainingSession>;
 }
 
 export interface ISessionByCIDResponse extends ISessionResponse {
@@ -81,8 +81,8 @@ export interface ISessionByCIDResponse extends ISessionResponse {
 }
 
 export interface IMilestoneResponse {
-  milestones: ITrainingMilestone[];
-  milestoneTypes: string[];
+  milestones: Array<ITrainingMilestone>;
+  milestoneTypes: Array<string>;
 }
 
 export interface ITrainingMilestone {
@@ -123,7 +123,7 @@ export interface IWaitlistSignup {
   student: number;
   instructor?: number;
   certification: string;
-  availability: string[];
+  availability: Array<string>;
   notes?: string;
 }
 

@@ -9,7 +9,7 @@ export interface IFeedbackController {
 
 export interface IOwnFeedbackResponse {
   amount: number;
-  feedback: IFeedback[];
+  feedback: Array<IFeedback>;
 }
 
 export interface IFeedback {

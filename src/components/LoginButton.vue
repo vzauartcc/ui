@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { useAuth } from '@/composables/useAuth';
+import VatsimLoginConsentDialog from '@/components/VatsimLoginConsentDialog.vue';
 import Button from 'primevue/button';
-import { useRoute } from 'vue-router';
+import { ref } from 'vue';
 
-const route = useRoute();
-const { loginWithVatsim } = useAuth();
+const consentVisible = ref(false);
 
 const doLogin = () => {
-  loginWithVatsim(route.path);
+  consentVisible.value = true;
 };
 </script>
 
@@ -16,6 +15,7 @@ const doLogin = () => {
     @click.prevent="doLogin"
     label="Log in with VATSIM"
     class="block w-fit mx-auto" />
+  <VatsimLoginConsentDialog v-model:visible="consentVisible" />
 </template>
 
 <style lang="css" scoped></style>

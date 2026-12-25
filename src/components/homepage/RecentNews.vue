@@ -7,15 +7,15 @@ import DataTable from 'primevue/datatable';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
 
-const news = ref<INewsArticle[] | null>(null);
+const news = ref<Array<INewsArticle> | null>(null);
 
 onMounted(async () => {
   try {
     const data = await newsService.getRecent();
 
     news.value = data.news;
-  } catch (e) {
-    console.error('error getting recent news', e);
+  } catch (error) {
+    console.error('error getting recent news', error);
   }
 });
 

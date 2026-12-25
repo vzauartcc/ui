@@ -4,11 +4,8 @@ import InstructorDashboard from '@/layouts/InstructorDashboard.vue';
 import Main from '@/layouts/Main.vue';
 import { startDiscordLogin, startVatsimLogin } from '@/composables/useAuth';
 import { useUserStore } from '@/stores/user';
-import {
-  createRouter,
-  createWebHistory,
-  type RouteRecordRaw,
-} from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
+import type { RouteRecordRaw } from 'vue-router';
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -19,12 +16,12 @@ declare module 'vue-router' {
     isEventsTeam?: boolean;
     isTrainingStaff?: boolean;
     isStaffOrTrainingStaff?: boolean;
-    requiredRoles?: string[];
+    requiredRoles?: Array<string>;
     allowNonMembers?: boolean;
   }
 }
 
-const routes: RouteRecordRaw[] = [
+const routes: Array<RouteRecordRaw> = [
   {
     path: '/',
     component: Main,
@@ -599,8 +596,8 @@ router.beforeEach(async (to) => {
   if (!userStore.hasQueryCompleted) {
     try {
       await userStore.getUser();
-    } catch (e) {
-      console.error('[router] Initial user fetch failed', e);
+    } catch (error) {
+      console.error('[router] Initial user fetch failed', error);
       return '/';
     }
   }
@@ -637,11 +634,17 @@ router.beforeEach(async (to) => {
     }
 
     if (to.meta.isAdmin) {
-      if (userStore.isStaff) return;
+      if (userStore.isStaff) {
+        return;
+      }
     } else if (to.meta.isStaffOrTrainingStaff) {
-      if (userStore.isTrainingStaff || userStore.isStaff) return;
+      if (userStore.isTrainingStaff || userStore.isStaff) {
+        return;
+      }
     } else if (to.meta.isTrainingStaff) {
-      if (userStore.isTrainingStaff) return;
+      if (userStore.isTrainingStaff) {
+        return;
+      }
     } else if (to.meta.loggedIn) {
       if (userStore.user.member === true || to.meta.allowNonMembers === true) {
         return;

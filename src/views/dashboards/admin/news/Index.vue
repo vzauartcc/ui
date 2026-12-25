@@ -11,14 +11,15 @@ import { Icon } from '@iconify/vue';
 import Button from 'primevue/button';
 import Card from 'primevue/card';
 import Column from 'primevue/column';
-import DataTable, { type DataTablePageEvent } from 'primevue/datatable';
+import DataTable from 'primevue/datatable';
+import type { DataTablePageEvent } from 'primevue/datatable';
 import Dialog from 'primevue/dialog';
 import ProgressSpinner from 'primevue/progressspinner';
 import { onMounted, ref } from 'vue';
 
 useTitle('News');
 
-const news = ref<INewsArticle[] | null>(null);
+const news = ref<Array<INewsArticle> | null>(null);
 const totalNews = ref(0);
 const archiveLoading = ref(true);
 const lazyParams = ref({ page: 1, limit: 10 });
@@ -38,8 +39,8 @@ const loadLazyArchive = async () => {
 
     news.value = data.news;
     totalNews.value = data.amount;
-  } catch (e) {
-    console.error('error getting news', e);
+  } catch (error) {
+    console.error('error getting news', error);
   } finally {
     archiveLoading.value = false;
   }
@@ -71,7 +72,9 @@ const closeDelete = () => {
 const { isSubmitting, execute } = useAsyncSubmit();
 
 const confirmDelete = async () => {
-  if (!deleteData.value) return;
+  if (!deleteData.value) {
+    return;
+  }
   const uriSlug = deleteData.value.uriSlug;
 
   await execute(async () => {

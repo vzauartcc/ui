@@ -14,8 +14,8 @@ onMounted(async () => {
     const top = await onlineService.getTop();
 
     data.value = top;
-  } catch (e) {
-    console.error('error getting top controllers', e);
+  } catch (error) {
+    console.error('error getting top controllers', error);
   }
 });
 </script>

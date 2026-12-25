@@ -18,7 +18,7 @@ import { computed, ref } from 'vue';
 
 const props = defineProps<{
   config: IBotConfig;
-  allChannels: IDiscordChannel[];
+  allChannels: Array<IDiscordChannel>;
 }>();
 const emit = defineEmits(['update:config']);
 

@@ -12,8 +12,8 @@ import { onMounted, ref } from 'vue';
 
 useTitle('Roster');
 
-const homeControllers = ref<IController[] | null>(null);
-const visitingControllers = ref<IController[] | null>(null);
+const homeControllers = ref<Array<IController> | null>(null);
+const visitingControllers = ref<Array<IController> | null>(null);
 
 const userStore = useUserStore();
 const { isLoggedIn } = storeToRefs(userStore);
@@ -40,8 +40,8 @@ onMounted(async () => {
         a.rating - b.rating
       );
     });
-  } catch (e) {
-    console.error('error getting roster', e);
+  } catch (error) {
+    console.error('error getting roster', error);
   }
 });
 </script>

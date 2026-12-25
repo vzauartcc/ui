@@ -15,13 +15,15 @@ const id = Array.isArray(route.params.id)
   : route.params.id;
 
 onMounted(async () => {
-  if (!id) return;
+  if (!id) {
+    return;
+  }
   try {
     const data = await trainingService.getSession(id);
 
     session.value = data;
-  } catch (e) {
-    console.error('error getting session data', e);
+  } catch (error) {
+    console.error('error getting session data', error);
   }
 });
 </script>
