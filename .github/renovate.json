@@ -104,6 +104,13 @@
       "automerge": false
     },
     {
+      "description": "Group minor and patch updates for OpenTelemetry",
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "opentelemetry minor and patch updates",
+      "matchPackageNames": ["/^@opentelemetry\\//"],
+      "automerge": false
+    },
+    {
       "description": "Don't group major updates",
       "matchUpdateTypes": ["major"],
       "groupName": null
@@ -157,6 +164,12 @@
       "matchUpdateTypes": ["major"],
       "matchPackageNames": ["/^@tiptap\\//"],
       "groupName": "tiptap ecosystem major updates"
+    },
+    {
+      "description": "Group OpenTelemetry ecosystem major updates together",
+      "matchUpdateTypes": ["major"],
+      "matchPackageNames": ["/^@opentelemetry\\//"],
+      "groupName": "opentelemetry ecosystem major updates"
     },
     {
       "description": "Group Vue core ecosystem major updates together",
