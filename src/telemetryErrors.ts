@@ -25,6 +25,6 @@ export function installTelemetryErrorHandlers(app: App, router: Router): void {
   });
 
   router.onError((error, to) => {
-    captureError(error, 'router', { 'vue.router.route': to.fullPath });
+    captureError(error, 'router', { 'vue.router.route': to.path });
   });
 }
