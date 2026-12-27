@@ -27,6 +27,7 @@ import {
   ATTR_SERVICE_NAME,
   ATTR_SERVICE_VERSION,
 } from '@opentelemetry/semantic-conventions';
+import { RedactingSpanExporter } from './telemetryRedaction';
 
 const SERVICE_NAME = 'zau-ui';
 const DEPLOYMENT_ENVIRONMENT = 'production';
@@ -164,9 +165,11 @@ export function initTelemetry(): void {
       resource,
       spanProcessors: [
         new BatchSpanProcessor(
-          new OTLPTraceExporter({
-            url: config?.tracesEndpoint || TRACES_ENDPOINT,
-          }),
+          new RedactingSpanExporter(
+            new OTLPTraceExporter({
+              url: config?.tracesEndpoint || TRACES_ENDPOINT,
+            }),
+          ),
           BATCH_LIMITS,
         ),
       ],
