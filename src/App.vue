@@ -25,7 +25,7 @@ onMounted(() => {
 
   checkSplit();
 
-  splitInterval.value = setInterval(() => {
+  splitInterval.value = window.setInterval(() => {
     checkSplit();
   }, 60_000);
 });
