@@ -18,4 +18,6 @@ shift
 
 export LOCAL_DEV_ENVIRONMENT="true"
 
+npm ci --prefer-offline --no-audit --no-fund
+
 doppler run -p ui -c dev -- npm run dev

@@ -19,6 +19,12 @@
   },
   "packageRules": [
     {
+      "description": "Only track Node.js LTS releases for .nvmrc",
+      "matchManagers": ["nvm"],
+      "ignoreUnstable": true,
+      "allowedVersions": "/^v?[0-9]+$/"
+    },
+    {
       "description": "Completely lock all PrimeVue / PrimeUI ecosystem packages",
       "matchPackageNames": ["/^@?prime/", "tailwindcss-primeui"],
       "enabled": false
