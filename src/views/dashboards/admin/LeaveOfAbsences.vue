@@ -4,7 +4,7 @@ import { controllerService } from '@/services/controller/controller.service';
 import type { ILeaveOfAbsence } from '@/services/controller/controller.types';
 import { feedbackService } from '@/services/feedback/feedback.service';
 import type { IFeedbackController } from '@/services/feedback/feedback.types';
-import { dateAsMMDD, dateAsMMDDHHMM } from '@/utils/date';
+import { dateAsMMDD, dateAsMMDDHHMM, daysUntil } from '@/utils/date';
 import { compileUsersName } from '@/utils/text';
 import { useTitle } from '@/utils/title';
 import { toastError, toastSuccess } from '@/utils/toast';
@@ -59,6 +59,12 @@ const dateToString = (d: string) => {
   }
 
   return dateAsMMDDHHMM(d);
+};
+
+const formatExpirationDays = (d: string) => {
+  const days = daysUntil(d);
+
+  return `${days} ${Math.abs(days) === 1 ? 'day' : 'days'}`;
 };
 
 const deleteVisible = ref(false);
@@ -228,14 +234,8 @@ const createLoa = async (event: FormSubmitEvent) => {
         </Column>
         <Column field="expirationDate" header="LOA End">
           <template #body="{ data }">
-            {{ dateAsMMDD(data.expirationDate) }} ({{
-              Math.round(
-                (new Date(data.expirationDate).getTime() -
-                  new Date().getTime()) /
-                  (1000 * 60 * 60 * 24),
-              )
-            }}
-            days)
+            {{ dateAsMMDD(data.expirationDate) }}
+            ({{ formatExpirationDays(data.expirationDate) }})
           </template>
         </Column>
         <Column
