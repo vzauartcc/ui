@@ -35,6 +35,23 @@ export const dateAsMMDD = (d: Date | string) => {
   return `${('0' + (date.getUTCMonth() + 1)).slice(-2)}/${('0' + date.getUTCDate()).slice(-2)}${year}`;
 };
 
+export const daysUntil = (d: Date | string) => {
+  const target = new Date(d);
+  const now = new Date();
+  const targetDay = Date.UTC(
+    target.getUTCFullYear(),
+    target.getUTCMonth(),
+    target.getUTCDate(),
+  );
+  const today = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate(),
+  );
+
+  return Math.round((targetDay - today) / (1000 * 60 * 60 * 24));
+};
+
 export const dateAsMMMMDDYYYY = (d: Date | string) => {
   const date = new Date(d);
 

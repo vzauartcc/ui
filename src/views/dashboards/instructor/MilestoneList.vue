@@ -339,7 +339,7 @@ const saveEdit = async () => {
             name="rating"
             v-model="edit.rating"
             class="w-1/2"
-            :options="ratingShort.map((r, i) => ({ value: i + 1, label: r }))"
+            :options="ratingShort.map((r, i) => ({ value: i, label: r }))"
             optionValue="value"
             optionLabel="label" />
           <label for="rating">Associated Rating</label>

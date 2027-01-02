@@ -48,9 +48,9 @@ const activeFilterOptions = [
   { name: 'Exempt', value: 'exempt' },
 ];
 
-const ratingFilterOptions = ratingShort.map((rating, i) => ({
+const ratingFilterOptions = ratingShort.map((rating) => ({
   name: rating,
-  value: i + 1,
+  value: rating,
 }));
 
 const visFilterOptions = [
@@ -339,6 +339,7 @@ const submitDelete = async () => {
         </Column>
         <Column
           field="rating"
+          filterField="ratingShort"
           header="Rating"
           sortable
           :showFilterMatchModes="false">

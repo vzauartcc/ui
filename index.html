@@ -54,6 +54,12 @@
         VITE_ORIGIN_ENDPOINT: '$VITE_ORIGIN_ENDPOINT',
         NODE_ENV: '$NODE_ENV',
       };
+      // Substituted at container start (envsubst).
+      window.__OTEL_CONFIG__ = {
+        enabled: '$OTEL_ENABLED',
+        tracesEndpoint: '/otlp/v1/traces',
+        logsEndpoint: '/otlp/v1/logs',
+      };
     </script>
     <script type="module" src="/src/main.ts"></script>
     <script>
